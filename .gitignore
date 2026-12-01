@@ -1,4 +1,7 @@
 build/
+/build-pack/
+/build-val/
+__pycache__/
 sdkconfig
 sdkconfig.old
 managed_components/

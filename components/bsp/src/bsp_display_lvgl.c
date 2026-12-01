@@ -9,7 +9,10 @@
 
 static const char *TAG = "bsp_lvgl";
 
-#define BSP_LVGL_DRAW_BUFFER_LINES 40
+// This port needs heap for the Opus decoder (17,860 B), the input task and
+// the audio task.  A 16-line RGB565 DMA buffer (10,240 B) keeps enough
+// internal RAM while still giving LVGL a useful flush granularity.
+#define BSP_LVGL_DRAW_BUFFER_LINES 12
 
 static lv_display_t *s_disp;
 static bool s_port_initialized;
@@ -72,7 +75,8 @@ lv_display_t *bsp_lvgl_init(void) {
             ESP_LOGE(TAG, "LVGL port 初始化未完成，需重启后重试");
             return NULL;
         }
-        const lvgl_port_cfg_t pc = ESP_LVGL_PORT_INIT_CONFIG();
+        lvgl_port_cfg_t pc = ESP_LVGL_PORT_INIT_CONFIG();
+        pc.task_stack = 5120;   // rendering task only; UI work is in the input task
         if (lvgl_port_init(&pc) != ESP_OK) {
             s_port_init_failed = true;
             ESP_LOGE(TAG, "lvgl_port_init 失败，需重启后重试");

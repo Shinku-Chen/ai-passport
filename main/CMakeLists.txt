@@ -1,24 +1,31 @@
-# GalGame 框架骨架:只编译框架应用的源码。
-# baseline 的 demo_*.c / ui_pixel.c 仍留在仓库里(可切回硬件自检 demo),
-# 但不再参与本应用的构建,也不再注册到菜单。
+# 《青鸟 / AOI TORI》AI Passport 横屏离线阅读器。
+# 内容包烧到独立的 assets 分区；应用只编译 reader，不编译 baseline demo。
 idf_component_register(
     SRCS "main.c"
-         "gal/gal_text.c"
-         "gal/gal_content.c"
-         "gal/gal_settings.c"
-         "gal/gal_save.c"
-         "gal/gal_unlock.c"
-         "gal/gal_progress.c"
-         "gal/gal_tone.c"
-         "gal/gal_music.c"
-         "gal/gal_ui.c"
-         "gal/gal_app.c"
-    INCLUDE_DIRS "." "gal"
-    REQUIRES bsp lvgl esp_timer nvs_flash esp_hw_support
+         "aoitori/aoitori_pack.c"
+         "aoitori/miniz_tinfl.c"
+         "aoitori/aoitori_text.c"
+         "aoitori/aoitori_gfx.c"
+         "aoitori/aoitori_ui.c"
+         "aoitori/aoitori_store.c"
+         "aoitori/aoitori_audio.c"
+         "aoitori/aoitori_input.c"
+         "aoitori/aoitori_app.c"
+    INCLUDE_DIRS "." "aoitori"
+                 "${CMAKE_CURRENT_LIST_DIR}/../managed_components/lvgl__lvgl"
+    REQUIRES bsp lvgl opus esp_timer nvs_flash esp_hw_support esp_partition
 )
 
-# 中文字体子集(assets/fonts 下由 tools/gal_font.py 生成;源字体不入库)。
 target_sources(${COMPONENT_LIB} PRIVATE
     "${CMAKE_CURRENT_LIST_DIR}/../assets/fonts/gal_cjk_16.c"
     "${CMAKE_CURRENT_LIST_DIR}/../assets/fonts/gal_cjk_20.c"
 )
+
+set(AOITORI_PACK "${CMAKE_CURRENT_LIST_DIR}/../build-pack/aoitori.pack" CACHE FILEPATH
+    "AOI TORI 内容包")
+if(EXISTS "${AOITORI_PACK}")
+    configure_file("${AOITORI_PACK}" "${CMAKE_BINARY_DIR}/aoitori-pack.bin" COPYONLY)
+    esptool_py_flash_to_partition(flash "assets" "${CMAKE_BINARY_DIR}/aoitori-pack.bin")
+else()
+    message(WARNING "build-pack/aoitori.pack 不存在:先运行 tools/aoitori_pack.py")
+endif()

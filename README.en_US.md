@@ -4,6 +4,15 @@
 
 # FoloToy AI Passport — Shinku-Chen's Fork
 
+The current `release/aoitori-20261202` branch publishes **AOI TORI Galgame**, an
+offline landscape reader retaining the pinned upstream's converted story,
+sprites, CGs, three tracks and 417-frame OP, with three-key controls, saves and
+galleries. The q9 baseline firmware has device checks for the complete OP,
+recall return and preview-save guard; full four-route play, all CGs/endings,
+30-minute sleep and power-loss writes remain individually unverified. See the
+[port notes](docs/reference/shinku-chen/aoitori-port/README.md) for attribution,
+build instructions and the precise test scope.
+
 This is a personal fork of [`FoloToy/ai-passport`](https://github.com/FoloToy/ai-passport).
 The upstream repository is the development baseline for the [FoloToy AI Passport](https://ai-passport.folotoy.cn)
 — an open wearable AI device (ESP32-C3, 240×320 display, three keys, 8 MB Flash, no PSRAM).
@@ -124,6 +133,36 @@ build ships `LINK PLAY` and leaves the screenshot tool to the opt-in
   320 × 240 frame, which is how the release cover was captured; it is now an
   opt-in development build, because it cannot coexist with the BLE link on a
   board with no PSRAM.
+
+### AOI TORI Galgame
+
+An offline landscape port of *AOI TORI* from a pinned snapshot of
+`xuanyide01/aoitori-rw5`: 100 story nodes, 184 script chunks, 46,987 dialogue
+lines, four endings, CG gallery, three music tracks and the 417-frame
+OP. Latest: **v1.0.0-aoitori**.
+
+- Branch: [`release/aoitori-20261202`](https://github.com/Shinku-Chen/ai-passport/tree/release/aoitori-20261202)
+- Release: [v1.0.0-aoitori](https://github.com/Shinku-Chen/ai-passport/releases/tag/v1.0.0-aoitori)
+- Notes: [`docs/reference/shinku-chen/aoitori-port/`](docs/reference/shinku-chen/aoitori-port/)
+
+**Controls (three keys):** short OK/UP/DOWN advances; long OK opens the reading
+menu or goes back; long DOWN toggles auto-read; hold UP to fast-forward. The
+title menu opens the gallery for CGs, chapter previews, music and the OP.
+
+**Highlights:**
+
+- **q9 baseline plus recall fixes** — returning from scene recall no longer
+  reports a read error; preview disables the save entry and the write path
+  re-checks the preview flag, while normal reading still saves.
+- **Complete OP device pass** — the q9 firmware played the full 121.457 s OP on
+  the AOI TORI test board with sound and return intact; the serial log recorded
+  5,830,530/5,830,530 samples and no panic.
+- **q10 comparison** — on the same `ev_mr12_01a` image the user reported no
+  visible difference, so q9 remains the default; q10 is not treated as a
+  visible improvement.
+- **Known open item** — the first cold-boot Opus stack-guard anomaly remains
+  OPEN; full four-route device play, all CGs/endings, 30-minute sleep, heap
+  high-water and power-loss writes are still individually unverified.
 
 ### Asunabi
 

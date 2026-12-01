@@ -15,7 +15,7 @@ typedef enum {
 } lv_display_rotation_t;
 typedef struct { lv_display_t *target; lv_area_t *area; } lv_event_t;
 typedef struct { int unused; } lv_event_dsc_t;
-typedef struct { int unused; } lvgl_port_cfg_t;
+typedef struct { int unused; int task_stack; } lvgl_port_cfg_t;
 #define ESP_LVGL_PORT_INIT_CONFIG() {0}
 #define LV_EVENT_FLUSH_START 1
 #define LV_COLOR_FORMAT_RGB565 1

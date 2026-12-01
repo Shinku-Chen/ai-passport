@@ -4,6 +4,12 @@
 
 # FoloToy AI Passport —— Shinku-Chen 的 fork
 
+当前 `release/aoitori-20261202` 分支发布《青鸟 GalGame》：保留固定上游已转换的
+剧情、立绘、CG、三首音乐和 417 帧 OP，提供三键阅读、存读档与鉴赏。q9 基准固件
+已在青鸟测试板完成 OP、回想返回与存档保护的实机检查；完整四线、全部 CG/结局、
+30 分钟休眠和掉电写入仍未逐项验收。来源、构建和测试范围见
+[本作说明](docs/reference/shinku-chen/aoitori-port/README.zh_CN.md)。
+
 本仓库是 [`FoloToy/ai-passport`](https://github.com/FoloToy/ai-passport) 的个人 fork。
 上游仓库是 [FoloToy AI Passport](https://ai-passport.folotoy.cn)（开源可穿戴 AI 设备：
 ESP32-C3、240×320 彩屏、三键操作、8 MB Flash、无 PSRAM）的开发基线。
@@ -81,6 +87,31 @@ AI Passport 上的横屏四子棋：**棋盘 10 列 × 7 行**，可与电脑对
 - **不依赖手机的双机对战** —— BLE 对等发现放在 `components/bsp/bsp_ble_link.c`，报文与可靠投递放在 `main/c4_link_proto.c`（有宿主测试）；实测约 73KB 堆开销。
 - **空闲自动深睡** —— 设置屏 60 秒、对局中 180 秒后进入深睡，任意键唤醒（GPIO0 低电平唤醒，已修复 ADC 占用该脚导致的立即自唤醒）。
 - **串口截图** —— `FAP_SCREENSHOT_V1` 命令回传真实 320 × 240 画面，本版封面就是这么抓的；它现在是可选的开发构建，因为在没有 PSRAM 的板子上它与 BLE 联机无法共存。
+
+### 青鸟 GalGame（AOI TORI）
+
+《青鸟》的离线横屏移植：固定上游 `xuanyide01/aoitori-rw5` 的转换快照，保留
+100 个剧情节点、184 个分片、46,987 句正文、四线结局、CG 鉴赏、三首音乐与
+417 帧 OP。最新版：**v1.0.0-aoitori**。
+
+- 分支：[`release/aoitori-20261202`](https://github.com/Shinku-Chen/ai-passport/tree/release/aoitori-20261202)
+- 发布：[v1.0.0-aoitori](https://github.com/Shinku-Chen/ai-passport/releases/tag/v1.0.0-aoitori)
+- 经验沉淀：[`docs/reference/shinku-chen/aoitori-port/`](docs/reference/shinku-chen/aoitori-port/)
+
+**操作方式（三键）：** 短按 OK/UP/DOWN 推进；长按 OK 打开阅读菜单或返回；
+长按 DOWN 开关自动阅读；按住 UP 快进。标题菜单进入鉴赏，可看 CG、章节试读、
+音乐与 OP。
+
+**亮点：**
+
+- **q9 基准 + 回想修复**：回想返回不再误报“读取遇到问题”；回想预览禁用存档
+  入口，写槽前再次防御，正常阅读仍可存档。
+- **完整 OP 实机通过**：q9 固件在青鸟测试板自然播完 121.457 秒，声音与返回正常；
+  串口记录 5,830,530/5,830,530 样本，无 panic。
+- **画质对照结论**：选择性 q10 与 q9 在 `ev_mr12_01a` 同图对照中用户反馈
+  “感觉都一样”，默认保留 q9，不把 q10 当作已获可见改善。
+- **已知未决**：首次冷启动的 Opus 栈保护异常仍 OPEN；完整四线、全部 CG/结局、
+  30 分钟休眠、堆峰值与掉电写入仍未逐项真机验收。
 
 ### 飞鸟会长不肯认输（Asunabi）
 

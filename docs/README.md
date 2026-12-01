@@ -213,7 +213,7 @@ provide reference material. Choose the entry that matches your task.
 | [Community projects and experience](reference/README.md) | Playbooks and reusable knowledge under `docs/reference/<username>/` |
 | [Contributing](contribution/README.md) | Documentation, commits, and pull-request conventions |
 | [Brand assets](brand/README.md) | Product visual references and [brand language](brand/brand-and-product.md) |
-| [Fork guide](fork-guide.md) · [Changelog](CHANGELOG.md) | Downstream workflows and release history |
+| [Fork guide](fork-guide.md) · [Changelog](CHANGELOG.md) · [Release notes](RELEASE-NOTES.md) · [Third-party notices](THIRD-PARTY-NOTICES.md) | Downstream workflows, release history, v1.0.0-aoitori notes and licences |
 
 ---
 

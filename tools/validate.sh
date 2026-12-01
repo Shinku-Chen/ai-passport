@@ -40,6 +40,9 @@ run_static_checks() {
         -o "${test_dir}/test_demo_navigation"
     "${test_dir}/test_demo_navigation"
     "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain \
+        tests/test_power_idle.c -o "${test_dir}/test_power_idle"
+    "${test_dir}/test_power_idle"
+    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain \
         tests/test_key_guard.c -o "${test_dir}/test_key_guard"
     "${test_dir}/test_key_guard"
     "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Icomponents/bsp/src \
@@ -79,14 +82,14 @@ run_static_checks() {
         -o "${test_dir}/test_gal_tone"
     "${test_dir}/test_gal_tone"
     # GalGame 框架:周目 flag 与永久解锁分离、旧 save/progress 兼容。
-    cc -std=c11 -Wall -Wextra -Werror \
+    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror \
         -Itests/gal_stubs -Imain/gal \
         tests/test_gal_state.c main/gal/gal_save.c main/gal/gal_progress.c \
         main/gal/gal_unlock.c tests/gal_stubs/nvs_stub.c \
         -o "$test_dir/test_gal_state"
     "$test_dir/test_gal_state"
     # GalGame 框架:生产 app 的 NewGame/choice/save/load/continue/restart 状态链。
-    cc -std=c11 -Wall -Wextra -Werror \
+    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror \
         -Itests/gal_app_stubs -Itests/gal_stubs -Imain/gal \
         tests/test_gal_app_flow.c main/gal/gal_app.c main/gal/gal_save.c \
         main/gal/gal_progress.c main/gal/gal_unlock.c main/gal/gal_settings.c \
@@ -94,7 +97,14 @@ run_static_checks() {
         tests/gal_app_stubs/gal_app_hal_stub.c tests/gal_stubs/nvs_stub.c \
         -o "$test_dir/test_gal_app_flow"
     "$test_dir/test_gal_app_flow"
-    PYTHONDONTWRITEBYTECODE=1 python3 tools/gal_font.py --check --out-dir assets/fonts
+    PYTHONDONTWRITEBYTECODE=1 python3 tools/gal_font.py --check --out-dir assets/fonts --source-root main/aoitori
+    # AOI TORI production reader: full-frame text/visual/image/OP/audio walk.
+    if [[ -f build-pack/aoitori.pack ]]; then
+        "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain/aoitori             tests/aoitori_reader_test.c main/aoitori/aoitori_pack.c             main/aoitori/aoitori_text.c main/aoitori/miniz_tinfl.c             -o "${test_dir}/test_aoitori_reader"
+        "${test_dir}/test_aoitori_reader" build-pack/aoitori.pack
+        python3 tools/aoitori_host_check.py
+        python3 tools/aoitori_audio_check.py
+    fi
     for demo in audio low_power ble wifi; do
         "${CC:-cc}" -std=c11 -Wall -Wextra -Werror \
             -ffunction-sections -fdata-sections -Itests/demo_stubs -Imain \
@@ -104,6 +114,7 @@ run_static_checks() {
     done
     PYTHONDONTWRITEBYTECODE=1 python3 tests/test_battery_profile.py
     PYTHONDONTWRITEBYTECODE=1 python3 tests/test_deep_sleep_contract.py
+    PYTHONDONTWRITEBYTECODE=1 python3 tests/test_aoitori_power_order.py
     PYTHONDONTWRITEBYTECODE=1 python3 tests/test_key_wake_contract.py
     PYTHONDONTWRITEBYTECODE=1 python3 tests/test_check_repo.py
     PYTHONDONTWRITEBYTECODE=1 python3 tests/test_verify_firmware.py

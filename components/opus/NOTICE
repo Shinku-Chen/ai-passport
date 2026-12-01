@@ -1,0 +1,8 @@
+libopus (Xiph.Org Foundation)
+upstream: https://github.com/xiph/opus
+tag: v1.5.2  commit: ddbe48383984d56acd9e1ab6a090c54ca6b735a6
+license: see COPYING (BSD-3-Clause style, with patent grant in the
+upstream LICENSE_PLEASE_READ.txt which is not modified here)
+vendored subset: decoder only, fixed-point, no SIMD/RTCD, VAR_ARRAYS.
+files copied unchanged from the upstream tag; config.h is the only
+generated file and is documented in tools/vendor_opus.py.

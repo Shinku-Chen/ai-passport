@@ -82,6 +82,32 @@ def log(msg: str) -> None:
 # ---------------------------------------------------------------- 字符收集
 def pack_chars(pack_path: str) -> set:
     blob = open(pack_path, "rb").read()
+    if blob[:8] == b"AOTPK001":
+        # AOI TORI pack: text blocks are raw-deflate UTF-16LE in sections 2/3.
+        import zlib
+        if len(blob) < 32:
+            raise SystemExit(f"资源包过短: {pack_path}")
+        version, header_size, total, sec_count = struct.unpack_from("<HHII", blob, 8)
+        if version != 1 or header_size != 32 or total != len(blob):
+            raise SystemExit(f"AOTPK001 头部不匹配: {pack_path}")
+        sections = {}
+        for i in range(sec_count):
+            tid, _flags, off, size, _count, _crc, _res = struct.unpack_from(
+                "<HHIIIII", blob, 32 + i * 24)
+            sections[tid] = (off, size)
+        if 2 not in sections or 3 not in sections:
+            raise SystemExit("AOTPK001 缺少文本段")
+        index = blob[sections[2][0]:sections[2][0] + sections[2][1]]
+        data = blob[sections[3][0]:sections[3][0] + sections[3][1]]
+        chars = set()
+        for i in range(len(index) // 16):
+            _first, off, clen, rawlen, _crc = struct.unpack_from("<IIHHI", index, i * 16)
+            raw = zlib.decompress(data[off:off + clen], -15)
+            if len(raw) != rawlen:
+                raise SystemExit("AOTPK001 文本块长度不匹配")
+            text = raw.decode("utf-16-le", "replace")
+            chars |= {c for c in text if c not in "\r\n\t\x00"}
+        return chars
     if blob[:8] != b"SAYAPK01":
         raise SystemExit(f"资源包魔数不对: {pack_path}")
     version, total, section_count = struct.unpack_from("<III", blob, 8)
@@ -188,6 +214,117 @@ def pack_nibbles(nibbles: list) -> bytes:
     return bytes(out)
 
 
+def pack_rle(nibbles: list) -> bytes:
+    """Encode one glyph in LVGL's 4bpp RLE format (no prefilter).
+
+    The bitstream is the inverse of lv_font_fmt_txt.c's rle_next(): the first
+    value is raw; a value equal to the previous one enters REPEATED, then one
+    bit per repeat and a 6-bit zero count restart the stream.  The decoder
+    discards the 6-bit path only after 11 repeats, so this encoder emits the
+    same shape and never relies on the counter state.
+    """
+    bits = []
+
+    def put(value: int, n: int):
+        for i in range(n - 1, -1, -1):
+            bits.append((value >> i) & 1)
+
+    if not nibbles:
+        return b""
+    state = "S"
+    prev = 0
+    count = 0
+    for idx, value in enumerate(nibbles):
+        if state == "S":
+            put(value, 4)
+            # LVGL checks rdp BEFORE incrementing it. The first pixel is
+            # always literal, even when it equals the initial previous zero.
+            if idx != 0 and prev == value:
+                state = "R"
+                count = 0
+            prev = value
+        elif state == "R":
+            if value == prev and count < 11:
+                put(1, 1)
+                count += 1
+                if count == 11:
+                    put(0, 6)       # counter 0, then a raw value follows
+                    put(value, 4)
+                    prev = value
+                    state = "S"
+                    count = 0
+            elif value != prev:
+                put(0, 1)
+                put(value, 4)
+                prev = value
+                state = "S"
+            else:
+                raise SystemExit("RLE encoder state error")
+        else:
+            raise SystemExit("RLE counter state not used")
+    out = bytearray()
+    for i in range(0, len(bits), 8):
+        byte = 0
+        for j in range(8):
+            byte = (byte << 1) | (bits[i + j] if i + j < len(bits) else 0)
+        out.append(byte)
+    return bytes(out)
+
+
+def unpack_rle(data: bytes, offset: int, count: int, bpp: int = 4) -> list:
+    """Mirror LVGL's rle_next() to verify the generated stream."""
+    bit = offset * 8
+    state = "S"
+    prev = 0
+    rle_count = 0
+    out = []
+
+    def get(n: int) -> int:
+        nonlocal bit
+        value = 0
+        for _ in range(n):
+            value = (value << 1) | ((data[bit >> 3] >> (7 - (bit & 7))) & 1)
+            bit += 1
+        return value
+
+    while len(out) < count:
+        if state == "S":
+            value = get(bpp)
+            if out and prev == value:
+                rle_count = 0
+                state = "R"
+            prev = value
+            out.append(value)
+        elif state == "R":
+            one = get(1)
+            rle_count += 1
+            if one:
+                value = prev
+                if rle_count == 11:
+                    rle_count = get(6)
+                    if rle_count:
+                        state = "C"
+                    else:
+                        value = get(bpp)
+                        prev = value
+                        state = "S"
+                out.append(value)
+            else:
+                value = get(bpp)
+                prev = value
+                state = "S"
+                out.append(value)
+        else:
+            value = prev
+            rle_count -= 1
+            if rle_count == 0:
+                value = get(bpp)
+                prev = value
+                state = "S"
+            out.append(value)
+    return out
+
+
 def build_cmaps(codepoints: list) -> list:
     """按 LVGL 的语义切 cmap:ASCII 连续段用 TINY,其余用 SPARSE_TINY。"""
     ascii_cps = list(range(0x20, 0x7F))
@@ -241,13 +378,16 @@ def emit_font(name: str, size: int, codepoints: list, glyphs: dict, line_height:
         if bw == 0 or bh == 0:
             dsc_lines.append((gid, index, adv_w, 0, 0, ofs_x, ofs_y))
             continue
-        data = pack_nibbles(nibbles)
+        data = pack_rle(nibbles)
         dsc_lines.append((gid, index, adv_w, bw, bh, ofs_x, ofs_y))
         w(f"    /* U+{cp:04X} */\n")
         for j in range(0, len(data), 12):
             chunk = data[j : j + 12]
             w("    " + ", ".join(f"0x{b:02x}" for b in chunk) + ",\n")
         index += len(data)
+    # get_bits() may read the next byte when a final value ends exactly at
+    # the byte boundary. Keep that lookahead inside this readonly array.
+    w("    0x00, /* bounded bit-reader lookahead */\n")
     w("};\n\n")
 
     w("/*-----------------\n *  GLYPH DESCRIPTION\n *----------------*/\n\n")
@@ -292,7 +432,7 @@ def emit_font(name: str, size: int, codepoints: list, glyphs: dict, line_height:
     w(f"    .cmap_num = {len(cmaps)},\n")
     w(f"    .bpp = {BPP},\n")
     w("    .kern_classes = 0,\n")
-    w("    .bitmap_format = 0,   /* LV_FONT_FMT_TXT_PLAIN:位图未压缩、未做行 XOR */\n")
+    w("    .bitmap_format = 2,   /* LV_FONT_FMT_TXT_COMPRESSED_NO_PREFILTER */\n")
     w("};\n\n")
 
     w("/*-----------------\n *  PUBLIC FONT\n *----------------*/\n\n")
@@ -309,7 +449,7 @@ def emit_font(name: str, size: int, codepoints: list, glyphs: dict, line_height:
     w("    .underline_position = -1,\n")
     w("    .underline_thickness = 1,\n")
     w("#if LV_VERSION_CHECK(9, 3, 0)\n")
-    w("    .static_bitmap = 1,\n")
+    w("    .static_bitmap = 0, /* compressed data must use the decompressor */\n")
     w("#endif\n")
     w("    .dsc = &font_dsc,\n")
     w("    .fallback = NULL,\n")
@@ -384,11 +524,7 @@ def decode_glyph(font: dict, cp: int):
     if not gid or gid >= len(font["dsc"]):
         return None
     bi, adv_w, bw, bh, ofs_x, ofs_y = font["dsc"][gid]
-    nibbles = []
-    for i in range(bw * bh):
-        bitpos = bi * 8 + i * 4
-        byte = font["bitmap"][bitpos // 8]
-        nibbles.append((byte >> 4) if bitpos % 8 == 0 else (byte & 0xF))
+    nibbles = unpack_rle(font["bitmap"], bi, bw * bh, 4)
     return (adv_w, bw, bh, ofs_x, ofs_y, nibbles)
 
 
@@ -492,7 +628,8 @@ def generate(args) -> int:
         font = ImageFont.truetype(args.font, size, layout_engine=ImageFont.Layout.BASIC)
         ascent, descent = font.getmetrics()
         natural = ascent + descent
-        line_height = size + EXTRA_LEADING
+        line_height = args.line_16 if size == 16 and args.line_16 else (
+            args.line_20 if size == 20 and args.line_20 else size + EXTRA_LEADING)
         baseline = ascent - (natural - line_height) // 2
         base_line = line_height - baseline
         name = f"gal_cjk_{size}"
@@ -514,6 +651,10 @@ def main() -> int:
                     help="资源包路径,可给多次(字符集取并集)")
     ap.add_argument("--source-root", default="main")
     ap.add_argument("--out-dir", default="assets/fonts")
+    ap.add_argument("--line-16", type=int, default=0,
+                    help="16px 行高(默认 19;本移植用 18)")
+    ap.add_argument("--line-20", type=int, default=0,
+                    help="20px 行高(默认 23;本移植用 24)")
     ap.add_argument("--check", action="store_true", help="只做覆盖/结构自检,不生成")
     args = ap.parse_args()
 

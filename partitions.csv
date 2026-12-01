@@ -1,4 +1,7 @@
 # Name,   Type, SubType, Offset,   Size,     Flags
 nvs,      data, nvs,     0x9000,   0x6000,
 phy_init, data, phy,     0xf000,   0x1000,
-factory,  app,  factory, 0x10000,  0x7f0000,
+# Reader app (code + two 4bpp CJK fonts).  Content lives in the assets partition.
+factory,  app,  factory, 0x10000,  0x1A0000,
+# AOTPK001 content pack: backgrounds/CGs, sprites/faces, text, OP, Opus tracks.
+assets,   data, 0x40,    0x1B0000, 0x650000,
