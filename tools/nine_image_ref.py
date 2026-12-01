@@ -61,10 +61,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--source', type=Path, required=True)
     ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--episode', default='yukiiro')
     ap.add_argument('--node', default='n23')
     ap.add_argument('--index', type=int, default=10)
     a = ap.parse_args()
-    src = a.source / 'nine-yukiiro-rw5'
+    src = a.source / f'nine-{a.episode}-rw5'
     graph = js_graph(src / 'src/common/graph.js')
     n = graph['nodes'][a.node]
     frames = []

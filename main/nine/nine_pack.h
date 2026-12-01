@@ -35,8 +35,12 @@ typedef struct {
     uint32_t text_offset;
     uint16_t text_length;
 } nine_frame_t;
-typedef struct { uint32_t title, preview; uint16_t node; } nine_chapter_t;
+typedef struct {
+    uint32_t title, preview, first_condition, condition_count, flags;
+    uint16_t node;
+} nine_chapter_t;
 typedef struct { uint16_t key; uint32_t name, description; } nine_ending_t;
+typedef struct { uint32_t name, image, first_condition, condition_count; } nine_title_t;
 
 typedef struct {
     const uint8_t *data;
@@ -44,6 +48,9 @@ typedef struct {
     uint32_t node_count, frame_count, condition_count, effect_count;
     uint32_t choice_count, next_count, key_count;
     uint32_t chapter_count, ending_count, gallery_count, visual_count;
+    uint32_t title_count, bundle_id, feature_flags, image_crc, gallery_groups;
+    uint32_t special_node, special_first_condition, special_condition_count;
+    uint32_t version;
     uint16_t start, loop_key, clear_key;
     bool filter_choices;
     // Private section offsets. Public for a static, allocation-free handle.
@@ -67,6 +74,7 @@ bool nine_pack_condition(const nine_pack_t *pack, uint32_t index, nine_condition
 bool nine_pack_effect(const nine_pack_t *pack, uint32_t index, nine_effect_t *out);
 bool nine_pack_edge(const nine_pack_t *pack, bool choice, uint32_t index, nine_edge_t *out);
 bool nine_pack_chapter(const nine_pack_t *pack, uint32_t index, nine_chapter_t *out);
+bool nine_pack_title_rule(const nine_pack_t *pack, uint32_t index, nine_title_t *out);
 bool nine_pack_ending(const nine_pack_t *pack, uint32_t index, nine_ending_t *out);
 bool nine_pack_visual(const nine_pack_t *pack, uint32_t index, nine_visual_record_t *out);
 bool nine_pack_layer(const nine_pack_t *pack, uint32_t index, nine_layer_record_t *out);

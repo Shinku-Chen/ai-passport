@@ -6,7 +6,7 @@
 #include <string.h>
 
 enum { S_NODE, S_FRAME, S_BLOCK, S_VISUAL, S_LAYER, S_VAR, S_COND, S_EFFECT,
-       S_EDGE, S_CHAPTER, S_ENDING, S_GALLERY, S_STRING, S_TITLE };
+       S_EDGE, S_CHAPTER, S_ENDING, S_GALLERY, S_STRING, S_TITLE, S_TITLE_RULE };
 _Static_assert(sizeof(nine_script_header_t) == 256, "script header layout");
 _Static_assert(sizeof(nine_node_record_t) == 48, "node layout");
 static uint32_t rd(const uint8_t *p) {
@@ -77,8 +77,19 @@ bool nine_pack_edge(const nine_pack_t*p,bool choice,uint32_t i,nine_edge_t*o) {
     o->effect_count=rd(r+16);o->label=rd(r+20);return true;
 }
 bool nine_pack_chapter(const nine_pack_t*p,uint32_t i,nine_chapter_t*o) {
-    const uint8_t*r=row(p,S_CHAPTER,i,8);if(!r||!o)return false;
-    o->title=rd(r);o->node=(uint16_t)rd(r+4);o->preview=0;return true;
+    if(!p||!o)return false;
+    if(p->version>=NINE_FORMAT_VERSION_2) {
+        const uint8_t*r=row(p,S_CHAPTER,i,24);if(!r)return false;
+        o->title=rd(r);o->node=(uint16_t)rd(r+4);o->preview=rd(r+8);
+        o->first_condition=rd(r+12);o->condition_count=rd(r+16);o->flags=rd(r+20);return true;
+    }
+    const uint8_t*r=row(p,S_CHAPTER,i,8);if(!r)return false;
+    o->title=rd(r);o->node=(uint16_t)rd(r+4);o->preview=0;o->first_condition=0;
+    o->condition_count=0;o->flags=0;return true;
+}
+bool nine_pack_title_rule(const nine_pack_t*p,uint32_t i,nine_title_t*o) {
+    const uint8_t*r=row(p,S_TITLE_RULE,i,16);if(!r||!o)return false;
+    o->name=rd(r);o->image=rd(r+4);o->first_condition=rd(r+8);o->condition_count=rd(r+12);return true;
 }
 bool nine_pack_ending(const nine_pack_t*p,uint32_t i,nine_ending_t*o) {
     const uint8_t*r=row(p,S_ENDING,i,12);if(!r||!o)return false;
@@ -128,12 +139,18 @@ const char *nine_pack_text(nine_pack_t*p,const nine_frame_t*f) {
 }
 
 bool nine_pack_open(nine_pack_t*p,const uint8_t*d,size_t size) {
-    if(!p||!d||size<256||size>UINT32_MAX||memcmp(d,NINE_SCRIPT_MAGIC,8)||rd(d+8)!=NINE_FORMAT_VERSION||rd(d+12)!=size)return false;
+    if(!p||!d||size<256||size>UINT32_MAX||memcmp(d,NINE_SCRIPT_MAGIC,8)||(rd(d+8)!=NINE_FORMAT_VERSION&&rd(d+8)!=NINE_FORMAT_VERSION_2)||rd(d+12)!=size)return false;
     uint32_t crc=crc32_part(~0u,d,16);const uint8_t zero[4]={0};crc=crc32_part(crc,zero,4);crc=~crc32_part(crc,d+20,size-20);
     if(crc!=rd(d+16))return false;
-    memset(p,0,sizeof(*p));p->data=d;p->size=(uint32_t)size;p->identity=crc;p->cached_block=NINE_NONE;
-    const uint32_t stride[]={48,24,16,8,24,8,12,12,24,8,12,12};
+    memset(p,0,sizeof(*p));p->data=d;p->size=(uint32_t)size;p->identity=crc;p->cached_block=NINE_NONE;p->version=rd(d+8);
+    const uint32_t stride[]={48,24,16,8,24,8,12,12,24,p->version>=NINE_FORMAT_VERSION_2?24u:8u,12,12};
     for(unsigned s=0;s<12;s++)if(!table(p,s,rd(d+40+s*8),rd(d+36+s*8),stride[s]))return false;
+    if(p->version>=NINE_FORMAT_VERSION_2){
+        p->bundle_id=rd(d+140);p->feature_flags=rd(d+144);p->title_count=rd(d+148);
+        p->image_crc=rd(d+156);p->gallery_groups=rd(d+160);
+        p->special_node=rd(d+164);p->special_first_condition=rd(d+168);p->special_condition_count=rd(d+172);
+        if(p->title_count>NINE_MAX_TITLES||!table(p,S_TITLE_RULE,rd(d+152),p->title_count,16))return false;
+    }else{p->special_node=NINE_NONE;}
     if(!table(p,S_STRING,rd(d+132),rd(d+136),1))return false;
     p->offsets[S_TITLE]=rd(d+24);p->node_count=p->counts[S_NODE];p->frame_count=p->counts[S_FRAME];
     p->condition_count=p->counts[S_COND];p->effect_count=p->counts[S_EFFECT];p->choice_count=p->next_count=p->counts[S_EDGE];
@@ -142,7 +159,7 @@ bool nine_pack_open(nine_pack_t*p,const uint8_t*d,size_t size) {
     if(!p->node_count||p->node_count>=NINE_NODE_NONE||p->key_count>NINE_KEY_MAX||rd(d+32)>=p->node_count)return false;
     p->start=(uint16_t)rd(d+32);
     const char*ep=nine_pack_string(p,rd(d+20));if(!ep||!nine_pack_title(p)||!nine_pack_string(p,rd(d+28)))return false;
-    p->episode=strstr(ep,"kokoiro")?1u:strstr(ep,"sorairo")?2u:strstr(ep,"haruiro")?3u:strstr(ep,"yukiiro")?4u:0u;
+    p->episode=strstr(ep,"kokoiro")?1u:strstr(ep,"sorairo")?2u:strstr(ep,"haruiro")?3u:strstr(ep,"yukiiro")?4u:strstr(ep,"newepisode")?5u:0u;
     if(!p->episode)return false;
     p->filter_choices=p->episode!=1;
     p->loop_key=NINE_NODE_NONE;p->clear_key=NINE_NODE_NONE;
@@ -163,7 +180,7 @@ bool nine_pack_open(nine_pack_t*p,const uint8_t*d,size_t size) {
     }
     for(uint32_t i=0;i<p->condition_count;i++){
         const uint8_t*r=row(p,S_COND,i,12);uint32_t op=rd(r),var=rd(r+4);int32_t val=(int32_t)rd(r+8);
-        if(op>NINE_COND_AND || (op>=NINE_COND_EQ&&op<=NINE_COND_GE&&var>=p->key_count)||(op==NINE_COND_AND&&(val<0||val>64)))return false;
+        if(op>NINE_COND_OR || (op>=NINE_COND_EQ&&op<=NINE_COND_GE&&var>=p->key_count)||((op==NINE_COND_AND||op==NINE_COND_OR)&&(val<0||val>64)))return false;
     }
     for(uint32_t i=0;i<p->effect_count;i++){
         const uint8_t*r=row(p,S_EFFECT,i,12);if(rd(r)>NINE_EFFECT_ADD||rd(r+4)>=p->key_count)return false;
@@ -180,7 +197,10 @@ bool nine_pack_open(nine_pack_t*p,const uint8_t*d,size_t size) {
     }
     for(uint32_t i=0;i<p->counts[S_VISUAL];i++){nine_visual_record_t v;nine_pack_visual(p,i,&v);if(!range(v.first_layer,v.layer_count,p->counts[S_LAYER])||v.layer_count>32)return false;}
     for(uint32_t i=0;i<p->counts[S_LAYER];i++){nine_layer_record_t l;nine_pack_layer(p,i,&l);if(l.width>4096||l.height>4096||l.opacity>255)return false;}
-    for(uint32_t i=0;i<p->chapter_count;i++){nine_chapter_t c;nine_pack_chapter(p,i,&c);if(c.node>=p->node_count||!nine_pack_string(p,c.title))return false;}
+    for(uint32_t i=0;i<p->chapter_count;i++){nine_chapter_t c;if(!nine_pack_chapter(p,i,&c)||c.node>=p->node_count||!nine_pack_string(p,c.title))return false;
+        if(p->version>=NINE_FORMAT_VERSION_2&&(!range(c.first_condition,c.condition_count,p->condition_count)||!nine_pack_string(p,c.preview)))return false;}
+    for(uint32_t i=0;i<p->title_count;i++){nine_title_t t;if(!nine_pack_title_rule(p,i,&t)||!nine_pack_string(p,t.name)||!range(t.first_condition,t.condition_count,p->condition_count))return false;}
+    if(p->version>=NINE_FORMAT_VERSION_2&&p->special_node!=NINE_NONE){if(p->special_node>=p->node_count||!range(p->special_first_condition,p->special_condition_count,p->condition_count))return false;}
     for(uint32_t i=0;i<p->ending_count;i++){nine_ending_t en;nine_pack_ending(p,i,&en);if(en.key>=p->key_count||!nine_pack_string(p,en.name)||!nine_pack_string(p,en.description))return false;}
     for(uint32_t i=0;i<p->counts[S_GALLERY];i++){nine_gallery_record_t g;nine_pack_gallery(p,i,&g);if(!nine_pack_string(p,g.name_str))return false;}
     return true;

@@ -91,8 +91,11 @@ static void enter_sleep(void)
     set_backlight(BACKLIGHT_FULL);
     vTaskDelay(pdMS_TO_TICKS(500));
 
-    // 睡前把自动进度落盘(平时是 2 秒节流写)。
-    nine_app_suspend(&s_app);
+    // 睡前把自动进度落盘(平时是 2 秒节流写)。音频 owner 未释放时不得假装已休眠。
+    if (!nine_app_suspend(&s_app)) {
+        ESP_LOGW(TAG, "音频或存储未确认,放弃本次休眠并保持唤醒");
+        return;
+    }
     vTaskDelay(pdMS_TO_TICKS(200));
 
     // CW2017 与 ES8311 共用 I2C:先让电量计收尾,再停 codec 与 I2S。
@@ -227,7 +230,7 @@ void app_main(void)
 
     ESP_LOGI(TAG, "空闲堆 %u 字节,最大连续块 %u 字节", (unsigned)esp_get_free_heap_size(),
              (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT | MALLOC_CAP_INTERNAL));
-    ESP_LOGI(TAG, "就绪:9-nine- Episode 4 横屏阅读器;短按任意键=下一句,"
+    ESP_LOGI(TAG, "就绪:9-nine- NewEpisode 横屏阅读器;短按任意键=下一句,"
                   "长按确定=游戏内菜单,长按上=快进,长按下=自动阅读;"
                   "空闲 %us 调暗,%us 熄屏,%us 休眠",
              (unsigned)(GAL_DIM_MS / 1000), (unsigned)(GAL_SCREEN_OFF_MS / 1000),

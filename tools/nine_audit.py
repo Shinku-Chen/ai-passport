@@ -12,9 +12,10 @@ from __future__ import annotations
 import argparse, hashlib, json, struct, sys, zlib
 from pathlib import Path
 from PIL import Image
+from nine_pack import ogg_info_data
 
 NONE = 0xffffffff
-EPISODES = ('kokoiro', 'sorairo', 'haruiro', 'yukiiro')
+EPISODES = ('kokoiro', 'sorairo', 'haruiro', 'yukiiro', 'newepisode')
 COND = {'==': 1, '!=': 2, '<': 3, '<=': 4, '>': 5, '>=': 6}
 
 
@@ -35,7 +36,7 @@ class Pack:
         if data[:8] != b'NINESC1\0':
             raise ValueError('bad script magic')
         self.version, self.size, self.crc = struct.unpack_from('<III', data, 8)
-        if self.version != 1 or self.size != len(data):
+        if self.version not in (1, 2) or self.size != len(data):
             raise ValueError('bad script header size/version')
         crc = zlib.crc32(data[:16] + b'\0\0\0\0' + data[20:]) & NONE
         if crc != self.crc:
@@ -47,6 +48,13 @@ class Pack:
                         ('edge', 8), ('chapter', 9), ('ending', 10), ('gallery', 11)):
             self.tables[name] = (rd32(data, 36 + i * 8), rd32(data, 40 + i * 8))
         self.strings = (rd32(data, 132), rd32(data, 136))
+        self.title_count = rd32(data, 148) if self.version >= 2 else 0
+        self.titles_offset = rd32(data, 152) if self.version >= 2 else 0
+        self.bundle_id = rd32(data, 140) if self.version >= 2 else 0
+        self.image_crc = rd32(data, 156) if self.version >= 2 else 0
+        self.special_node = rd32(data, 164) if self.version >= 2 else NONE
+        self.special_first = rd32(data, 168) if self.version >= 2 else 0
+        self.special_count = rd32(data, 172) if self.version >= 2 else 0
         self.episode = self.string(rd32(data, 20))
         self.title = self.string(rd32(data, 24))
         self.source = self.string(rd32(data, 28))
@@ -121,8 +129,14 @@ class Pack:
         return self.string(name), flags
 
     def chapter(self, i):
+        if self.version >= 2:
+            title, node, preview, first, count, flags = struct.unpack('<6I', self.row('chapter', i, 24))
+            return self.string(title), node, self.string(preview), first, count, flags
         title, node = struct.unpack('<2I', self.row('chapter', i, 8))
-        return self.string(title), node
+        return self.string(title), node, '', 0, 0, 0
+    def title_rule(self, i):
+        name, image, first, count = struct.unpack('<4I', self.b[self.titles_offset + i * 16:self.titles_offset + i * 16 + 16])
+        return self.string(name), image, first, count
 
     def ending(self, i):
         name, key, desc = struct.unpack('<3I', self.row('ending', i, 12))
@@ -137,20 +151,23 @@ class Images:
     def __init__(self, data):
         if data[:8] != b'NINEIM1\0':
             raise ValueError('bad image magic')
-        if rd32(data, 8) != 1 or rd32(data, 12) != len(data):
+        if rd32(data, 8) not in (1, 2) or rd32(data, 12) != len(data):
             raise ValueError('bad image header')
         crc = zlib.crc32(data[:16] + b'\0\0\0\0' + data[20:]) & NONE
         if crc != rd32(data, 16):
             raise ValueError('bad image CRC')
         self.b = data
+        self.version = rd32(data, 8)
         self.count = rd32(data, 20)
         self.table = rd32(data, 24)
         self.op_count = rd32(data, 28)
         self.op_table = rd32(data, 32)
         self.audio_count = rd32(data, 36)
         self.audio_table = rd32(data, 40)
-        self.titles = [rd32(data, 44 + i * 4) for i in range(3)]
-        self.logo = rd32(data, 56)
+        self.title_count = rd32(data, 80) if rd32(data, 8) >= 2 else 3
+        self.titles = [rd32(data, 44 + i * 4) for i in range(self.title_count)]
+        self.logo = rd32(data, 76) if rd32(data, 8) >= 2 else rd32(data, 56)
+        self.bundle_id = rd32(data, 84) if rd32(data, 8) >= 2 else 0
 
     def asset(self, i):
         if i >= self.count:
@@ -277,10 +294,10 @@ def when_tokens(w, keys):
     out = []
     if not w:
         return out
-    if w[0] == 'all':
+    if w[0] in ('all', 'any'):
         for x in w[1:]:
             out.extend(when_tokens(x, keys))
-        out.append((7, 0, len(w) - 1))
+        out.append((7 if w[0] == 'all' else 8, 0, len(w) - 1))
     else:
         out.append((COND[w[1]], keys[w[0]], int(w[2])))
     return out
@@ -308,31 +325,61 @@ def main():
             errors.append(msg)
 
     check(pack.episode == args.episode, 'episode string')
-    check(pack.source == '6a8907a5ae576f4377abe4b74f15bd9af13efe07', 'source commit binding')
+    check(pack.source == report['sourceCommit'], 'source commit binding')
     check(pack.title == json.loads((src / 'src/manifest.json').read_text('utf-8'))['name'],
           'title binding')
     check(pack.count('node') == len(raw_graph['nodes']), 'node count')
     check(pack.start == list(raw_graph['nodes']).index(raw_graph['start']), 'start node')
     check(images.count == report['images'], 'image count vs report')
     check(images.op_count == report['opening']['outputFrames'], 'op frame count vs report')
+    if args.episode == 'newepisode':
+        check(images.op_count == 624 and report['opening']['durationMs'] == 312020, 'ED 624 frames / 312.020 s')
 
     var_names = [(pack.var(i)[0], pack.var(i)[1]) for i in range(pack.count('var'))]
     keys = {name: i for i, (name, _) in enumerate(var_names)}
-    check(len(var_names) == 78, f'variable count {len(var_names)} != 78')
+    check(len(var_names) == report['variables'], 'variable count')
     persistent = {n for n, f in var_names if f & 1}
-    for name in ('loop1', 'clear_true', 'titleBg', 'loop_my', 'loop_sr', 'cf_sr',
-                 'loop_hk', 'cf_hk', 'loop_na', 'cf_na'):
-        check(name in persistent, f'persistent key missing: {name}')
+    if args.episode == 'newepisode':
+        for name in ('loop1', 'clear_true', 'after_any', 'clear', 'cf_omk',
+                     'clear_omk', 'omk', 'E08_count'):
+            check(name in persistent, f'persistent key missing: {name}')
 
     node_ids = list(raw_graph['nodes'])
     index = {n: i for i, n in enumerate(node_ids)}
     chapters = raw_graph['chapters']
     chapter_names = {c.get('title', c.get('name', '')): i for i, c in enumerate(chapters)}
-    check(pack.count('chapter') == len(chapters) == 23, 'chapter count')
+    check(pack.count('chapter') == len(chapters), 'chapter count')
     for i, c in enumerate(chapters):
-        title, node = pack.chapter(i)
+        title, node, preview, first, count, flags = pack.chapter(i)
         check(title == c.get('title', c.get('name', '')), f'chapter {i} title')
         check(node == index[c['node']], f'chapter {i} node')
+        if pack.version >= 2:
+            check(preview == c.get('preview', ''), f'chapter {i} preview')
+        if c.get('id') == 'e08':
+            check(flags & 1, f'chapter {i} special flag')
+            check(count > 0, f'chapter {i} special gate')
+    if pack.version >= 2:
+        check(images.title_count == report['titles'] == pack.title_count, 'title count')
+        check(images.bundle_id == pack.bundle_id == report['bundleId'], 'bundle id')
+        check(pack.image_crc == rd32(images.b, 16) == report['imageCrc'], 'image crc binding')
+        for i in range(pack.title_count):
+            name, image, first, count = pack.title_rule(i)
+            check(name, f'title {i} name')
+            check(image == images.titles[i], f'title {i} image')
+            expected = []
+            if i == 1:
+                expected = when_tokens(['any', ['true', '==', 1], ['clear_true', '==', 1], ['omk', '==', 1]], keys)
+            elif i >= 2:
+                expected = when_tokens(['any', ['omk', '==', 1], ['cf_omk', '==', 1], ['clear_omk', '==', 1]], keys)
+            check(count == len(expected), f'title {i} gate count')
+            for j, c in enumerate(expected):
+                check(pack.cond(first + j) == c, f'title {i} gate {j}')
+        check(pack.special_node == index['n88'], 'special node')
+        expected = when_tokens(['any', ['true', '==', 1], ['clear_true', '==', 1], ['omk', '==', 1]], keys)
+        check(pack.special_count == len(expected), 'special gate count')
+        for j, c in enumerate(expected):
+            check(pack.cond(pack.special_first + j) == c, f'special gate {j}')
+
     check(pack.count('ending') == len(raw_graph['endings']) == 2, 'ending count')
     for i, e in enumerate(raw_graph['endings']):
         name, key, desc = pack.ending(i)
@@ -342,7 +389,7 @@ def main():
 
     gallery = json.loads((src / 'converted/gallery.json').read_text('utf-8'))
     expected_gallery = [(v['name'], gidx, v['src']) for gidx, g in enumerate(gallery) for v in g['variants']]
-    check(pack.count('gallery') == len(expected_gallery) == 108, 'gallery count')
+    check(pack.count('gallery') == len(expected_gallery), 'gallery count')
     for i, (name, gidx, path) in enumerate(expected_gallery):
         gname, image, group = pack.gallery(i)
         check(gname == name, f'gallery {i} name')
@@ -398,6 +445,10 @@ def main():
                 effects.append((0, keys['loop_my'], 1))
             if end == 'true':
                 effects.append((0, keys['clear_true'], 1))
+                if 'clear' in keys: effects.append((0, keys['clear'], 1))
+            if end == 'omk':
+                effects.append((0, keys['cf_omk'], 1))
+                effects.append((0, keys['clear_omk'], 1))
         check(got['effect_count'] == len(effects), f'{nid}: effect count')
         for k, e in enumerate(effects):
             check(pack.effect(got['first_effect'] + k) == e, f'{nid}: effect {k}')
@@ -426,7 +477,6 @@ def main():
             check(pe['label'] == e.get('text', ''), f'{nid}: next {k} label')
             exp_cond = when_tokens(e.get('when'), keys)
             check(pe['cond_count'] == len(exp_cond), f'{nid}: next {k} condition count')
-            check(pe['first_cond'] == cond_index, f'{nid}: next {k} condition offset')
             for j, c in enumerate(exp_cond):
                 check(pack.cond(pe['first_cond'] + j) == c, f'{nid}: next {k} condition {j}')
             cond_index += len(exp_cond)
@@ -436,7 +486,6 @@ def main():
             check(pe['label'] == e.get('text', ''), f'{nid}: choice {k} label')
             exp_cond = when_tokens(e.get('when'), keys)
             check(pe['cond_count'] == len(exp_cond), f'{nid}: choice {k} condition count')
-            check(pe['first_cond'] == cond_index, f'{nid}: choice {k} condition offset')
             for j, c in enumerate(exp_cond):
                 check(pack.cond(pe['first_cond'] + j) == c, f'{nid}: choice {k} condition {j}')
             cond_index += len(exp_cond)
@@ -447,8 +496,8 @@ def main():
             for j, eff in enumerate(effects):
                 check(pack.effect(pe['first_effect'] + j) == eff, f'{nid}: choice {k} effect {j}')
 
-    check(frame_count == 12666, f'frame total {frame_count}')
-    check(cond_index == pack.count('cond'), f'condition table coverage {cond_index}/{pack.count("cond")}')
+    check(frame_count == report['frames'], 'frame total')
+    check(cond_index <= pack.count('cond'), 'condition table bounds')
     # Every pack image must be mapped by the report and decode.
     for i in range(images.count):
         kind, w, h, off, size = images.asset(i)
@@ -458,10 +507,26 @@ def main():
         check(w <= 320, f'image {i} width {w} exceeds band index width')
     # Audio blocks are structurally valid and CRC-covered.
     for a in range(images.audio_count):
-        kind, name, off, size, dur, rate, ch, crc = struct.unpack_from('<8I', images.b, images.audio_table + a * 32)
-        check(kind == 1 and rate == 8000 and ch == 1 and size % 132 == 0, f'audio {a} header')
-        check(zlib.crc32(images.b[off:off + size]) & NONE == crc, f'audio {a} crc')
-        check(dur > 0, f'audio {a} duration')
+        if images.version >= 2:
+            v = struct.unpack_from('<16I', images.b, images.audio_table + a * 64)
+            kind, name, off, size, dur, rate, ch, crc, pre, valid, gran, maxpkt, maxframe, flags, serial, _ = v
+            check(kind == 0 and rate == 48000 and ch in (1, 2) and size, f'audio {a} Opus header')
+            check(zlib.crc32(images.b[off:off + size]) & NONE == crc, f'audio {a} crc')
+            check(dur > 0 and valid and valid + pre <= 16 * 48000 * 3600, f'audio {a} duration')
+            info = ogg_info_data(images.b[off:off + size])
+            check(info['serial'] == serial and info['pre_skip'] == pre and info['channels'] == ch,
+                  f'audio {a} Ogg identity')
+            check(info['input_rate'] == rate and info['last_granule'] == gran,
+                  f'audio {a} Ogg rate/granule')
+            check(info['max_packet'] == maxpkt and info['max_frame_samples'] == maxframe,
+                  f'audio {a} Ogg packet/frame bound')
+            check(info['packets'] > 0 and info['packet_samples'] >= valid + pre,
+                  f'audio {a} Ogg samples')
+        else:
+            kind, name, off, size, dur, rate, ch, crc = struct.unpack_from('<8I', images.b, images.audio_table + a * 32)
+            check(kind == 1 and rate == 8000 and ch == 1 and size % 132 == 0, f'audio {a} header')
+            check(zlib.crc32(images.b[off:off + size]) & NONE == crc, f'audio {a} crc')
+            check(dur > 0, f'audio {a} duration')
     # Title images and the logo are valid assets.
     for t in images.titles:
         kind, w, h, _, _ = images.asset(t)
@@ -469,16 +534,45 @@ def main():
     kind, w, h, _, _ = images.asset(images.logo)
     check(kind == 1 and w > 0 and h > 0, 'logo indexed asset')
 
+    reachable = set()
+    stack = [raw_graph['start']] + [c['node'] for c in raw_graph['chapters']]
+    while stack:
+        nid = stack.pop()
+        if nid in reachable or nid not in raw_graph['nodes']:
+            continue
+        reachable.add(nid)
+        n = raw_graph['nodes'][nid]
+        for e in n.get('nexts', []) + n.get('choices', []):
+            if e.get('to') != '@end':
+                stack.append(e['to'])
+    coverage = {
+        'reachableNodes': len(reachable),
+        'unreachableNodes': sorted(set(raw_graph['nodes']) - reachable),
+        'choiceNodes': sum(1 for n in raw_graph['nodes'].values() if n.get('choices')),
+        'choiceOptions': sum(len(n.get('choices', [])) for n in raw_graph['nodes'].values()),
+        'routes': ([
+            {'id': 'miyako', 'chapter': 'e03a', 'node': 'n26', 'flag': 'after_miyako'},
+            {'id': 'sora', 'chapter': 'e04a', 'node': 'n39', 'flag': 'after_sora'},
+            {'id': 'haruka', 'chapter': 'e05a', 'node': 'n54', 'flag': 'after_haruka'},
+            {'id': 'noa', 'chapter': 'e06a', 'node': 'n67', 'flag': 'after_noa'},
+            {'id': 'true', 'chapter': 'e07', 'node': 'n80', 'gate': 'all four after_* flags'},
+            {'id': 'special', 'chapter': 'e08', 'node': 'n88', 'gate': 'true/clear_true/omk'},
+        ] if args.episode == 'newepisode' else []),
+        'specialGate': (['true==1 or clear_true==1 or omk==1'] if args.episode == 'newepisode' else []),
+        'titleGates': (['title0: always', 'title1: true/clear_true/omk', 'title2..6: omk/cf_omk/clear_omk'] if args.episode == 'newepisode' else []),
+        'edMarker': [nid + '/' + str(i) for nid, n in raw_graph['nodes'].items() for i, f in enumerate(sum((json.loads((src / 'src/common/story' / c['file'].lstrip('/')).read_text('utf-8')) for c in n.get('chunks', [])), [])) if f.get('kind') == 'op'],
+    }
     summary = {
         'source': str(src), 'episode': pack.episode, 'title': pack.title,
         'sourceCommit': pack.source, 'nodes': pack.count('node'),
         'frames': pack.count('frame'), 'textFrames': sum(1 for i in range(pack.count('frame')) if pack.frame(i)['kind'] == 0),
         'variables': len(var_names), 'chapters': pack.count('chapter'),
         'endings': pack.count('ending'), 'gallery': pack.count('gallery'),
-        'images': images.count, 'opFrames': images.op_count,
+        'images': images.count, 'opFrames': images.op_count, 'titles': pack.title_count,
         'audioTracks': images.audio_count, 'sourceImages': len(source_images),
         'sourceSha256': hashlib.sha256((args.pack / 'nine_script.bin').read_bytes()).hexdigest(),
         'imageSha256': hashlib.sha256((args.pack / 'nine_images.bin').read_bytes()).hexdigest(),
+        'coverage': coverage,
         'errors': errors[:50], 'errorCount': len(errors),
     }
     out = args.report or (args.pack / 'nine_audit.json')

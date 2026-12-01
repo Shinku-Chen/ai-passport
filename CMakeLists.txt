@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 
+set(PROJECT_VER "v1.0.0-nine-newepisode")
 project(FoloToy-AI-Passport)

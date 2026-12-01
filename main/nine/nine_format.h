@@ -4,10 +4,12 @@
 #pragma once
 #include <stdint.h>
 #define NINE_FORMAT_VERSION 1u
+#define NINE_FORMAT_VERSION_2 2u
 #define NINE_SCRIPT_MAGIC "NINESC1\0"
 #define NINE_IMAGE_MAGIC "NINEIM1\0"
 #define NINE_NONE UINT32_C(0xffffffff)
 #define NINE_MAX_VARS 96u
+#define NINE_MAX_TITLES 8u
 #define NINE_TEXT_BLOCK_MAX 8192u
 #define NINE_ART_WIDTH 320u
 #define NINE_ART_HEIGHT 180u
@@ -24,12 +26,18 @@
 #define NINE_COND_GE 6u
 // RPN: AND consumes the previous value operands (value is operand count).
 #define NINE_COND_AND 7u
+#define NINE_COND_OR 8u
 #define NINE_EFFECT_SET 0u
 #define NINE_EFFECT_ADD 1u
 #define NINE_IMG_JPEG 0u
 #define NINE_IMG_INDEXED 1u
 #define NINE_AUDIO_OGG_OPUS 0u
 #define NINE_AUDIO_IMA_ADPCM 1u
+// V2 feature bits. V1 packs keep their original fixed semantics.
+#define NINE_FEATURE_PROGRESS_CONDITIONS 1u
+#define NINE_FEATURE_TITLE_RULES 2u
+#define NINE_FEATURE_CHAPTER_GATES 4u
+#define NINE_FEATURE_ED_MOVIE 8u
 // Mono IMA blocks: 256 samples/block. Each 132-byte block starts with LE
 // int16 predictor (sample 0), uint8 step-index, uint8 zero, then 128 bytes
 // of sample 1..255 nibbles (low nibble first; last high nibble padding).
@@ -83,16 +91,24 @@ typedef struct {
 // Choices use source visibleChoices semantics: filter by condition; if none
 // match, offer every choice. Node effects execute before showing choices.
 typedef struct { uint32_t name_str, node; } nine_chapter_record_t;
+// V2 chapter record (24 bytes): preview text and progress gate are data.
+// flags bit0 marks the special episode.
+typedef struct {
+ uint32_t name_str, node, preview_str;
+ uint32_t first_condition, condition_count, flags;
+} nine_chapter_record_v2_t;
 typedef struct { uint32_t name_str, variable, description_str; } nine_ending_record_t;
 typedef struct { uint32_t name_str, image, group; } nine_gallery_record_t;
+// V2 title record (16 bytes): image index plus a progress-condition gate.
+typedef struct { uint32_t name_str, image, first_condition, condition_count; } nine_title_record_t;
 typedef struct {
  uint8_t magic[8];
  uint32_t version, file_size, crc32;
  uint32_t image_count, images_offset;
  uint32_t op_count, op_offset;
  uint32_t audio_count, audio_offset;
- uint32_t title_images[3], title_logo;
- uint32_t reserved[17];
+ uint32_t title_images[NINE_MAX_TITLES], title_logo;
+ uint32_t title_count, bundle_id, reserved[10];
 } nine_image_header_t; // 128 bytes
 typedef struct {
  uint32_t kind, width, height, data_offset, data_size, crc32, reserved[2];
@@ -106,4 +122,11 @@ typedef struct { uint32_t data_offset, compressed_size; } nine_image_block_t;
 typedef struct { uint32_t image, timestamp_ms, duration_ms; } nine_op_record_t;
 typedef struct {
  uint32_t kind, name_str, data_offset, data_size, duration_ms, sample_rate, channels, crc32;
-} nine_audio_record_t; // 32 bytes; name_str uses SCRIPT string pool.
+} nine_audio_record_t; // 32 bytes; v1 IMA ADPCM.
+// V2 audio record (64 bytes): kind 0 is the original Ogg Opus byte stream.
+// valid_samples is the content length after OpusHead pre-skip and source
+// end-trim; container_granule is retained only for diagnostics.
+typedef struct {
+ uint32_t kind, name_str, data_offset, data_size, duration_ms, sample_rate, channels, crc32;
+ uint32_t pre_skip, valid_samples, container_granule, max_packet, max_frame_samples, flags, serial, reserved;
+} nine_audio_record_v2_t; // 64 bytes; flags bit0 loop

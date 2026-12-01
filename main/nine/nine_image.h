@@ -73,4 +73,6 @@ size_t nine_image_test_largest_allocation(void);
 void nine_image_test_fail_allocation(unsigned call);
 void nine_image_test_fail_show(int fail);
 void nine_image_test_disable_decode(int disable);
+void nine_image_test_reset_decode_calls(void);
+unsigned nine_image_test_decode_calls(void);
 #endif

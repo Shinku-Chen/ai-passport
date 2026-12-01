@@ -1,0 +1,15 @@
+﻿Source: https://github.com/xuanyide01/9-nine-rw5
+Pinned commit: 236d37ebd60a217b57f1d85b5bcfdf59e77357c7
+Project: nine-newepisode-rw5 (standard edition)
+
+Blob IDs verified with git hash-object:
+- episode.json e493bb6592c93f90513801c17006c02bf0546834
+- src/common/graph.js 8b2195d51ccbaa750d8202437cf5368e840611e4
+- src/common/engine.js 7fb22af06cdb429c5a354d8da52b52ba636ba244
+- src/common/chunk-codec.js 5a82a0cd2f4bfd52fd3a7b9adebc508210357c72
+
+The pinned upstream repository contains no explicit LICENSE file. The converted
+watch project and the original game assets/text remain the property of their
+respective authors (Palette / 9-nine- rights holders and the upstream converter).
+This archive records source provenance only; it does not relicense those works.
+The AI Passport framework code remains under the repository MIT license.

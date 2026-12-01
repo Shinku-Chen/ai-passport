@@ -45,6 +45,8 @@ const nine_view_t *nine_vm_skip_chapter(nine_vm_t *vm);
 bool nine_vm_current_frame(const nine_vm_t *vm, nine_frame_t *out);
 int32_t nine_vm_condition_value(const nine_vm_t *vm, uint16_t key);
 bool nine_vm_matches(const nine_vm_t *vm, uint32_t first, uint32_t count);
+// Title/chapter gates read the permanent progress map, never the run flags.
+bool nine_vm_progress_matches(const nine_vm_t *vm, uint32_t first, uint32_t count);
 // Version/episode/pack identity + all run flags and progress + CRC32 + page.
 size_t nine_vm_save_encode(const nine_vm_t *vm, uint16_t page, uint8_t *out, size_t cap);
 bool nine_vm_save_decode(nine_vm_t *vm, const uint8_t *data, size_t size, uint16_t *page);
@@ -53,3 +55,4 @@ bool nine_vm_save_peek(const nine_pack_t *pack, const uint8_t *data, size_t size
 // Permanent progress is a separate record; manual/auto state never rolls it back.
 size_t nine_vm_progress_encode(const nine_vm_t *vm, uint8_t *out, size_t cap);
 bool nine_vm_progress_decode(nine_vm_t *vm, const uint8_t *data, size_t size);
+bool nine_vm_progress_validate(const nine_pack_t *pack, const uint8_t *data, size_t size);

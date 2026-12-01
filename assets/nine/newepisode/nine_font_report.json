@@ -1,0 +1,20 @@
+{
+  "glyphs": 1933,
+  "fallbackGlyphs": 29,
+  "sizes": {
+    "16": {
+      "bitmapBytes": 228675,
+      "estimatedCompiledBytes": 263485,
+      "sourceBytes": 1707689,
+      "missingGlyphs": 0,
+      "verifiedGlyphs": 1933
+    },
+    "20": {
+      "bitmapBytes": 338319,
+      "estimatedCompiledBytes": 373129,
+      "sourceBytes": 2412961,
+      "missingGlyphs": 0,
+      "verifiedGlyphs": 1933
+    }
+  }
+}

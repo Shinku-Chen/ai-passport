@@ -438,7 +438,7 @@ static void build_start(gal_ui_t *ui)
 {
     lv_obj_t *page = mk_page(ui, GAL_PAGE_START, 0, false);
     // 开机首屏:只有一个贴底的「开始游戏」按钮。
-    list_create(ui, GAL_LIST_START, page, NULL, "", 40, GAL_UI_H - 72, 36, GAL_UI_W, false);
+    list_create(ui, GAL_LIST_START, page, NULL, "", 40, GAL_UI_H - 104, 36, GAL_UI_W, false);
 }
 
 static void build_title(gal_ui_t *ui)

@@ -43,6 +43,7 @@ static lv_image_dsc_t s_descriptors[NINE_IMAGE_BANDS];
 #else
 static size_t s_largest_alloc;
 static unsigned s_alloc_count, s_fail_alloc;
+static unsigned s_decode_calls;
 static int s_fail_show;
 static int s_skip_decode;
 #endif
@@ -342,6 +343,9 @@ static int jpeg_output(JDEC *jd, void *bitmap, JRECT *rect)
 static bool jpeg_decode(const nine_image_source_t *s, const asset_t *a,
                         const nine_image_layer_t *layer, bool write)
 {
+#ifdef NINE_IMAGE_HOST
+    ++s_decode_calls;
+#endif
     if (a->len < 4 || s->data[a->off] != 0xff || s->data[a->off + 1] != 0xd8 ||
         s->data[a->off + a->len - 2] != 0xff || s->data[a->off + a->len - 1] != 0xd9)
         return false;
@@ -356,6 +360,9 @@ static bool jpeg_decode(const nine_image_source_t *s, const asset_t *a,
 static bool indexed_decode(const nine_image_source_t *s, const asset_t *a,
                            const nine_image_layer_t *layer, bool write)
 {
+#ifdef NINE_IMAGE_HOST
+    ++s_decode_calls;
+#endif
     if (a->len < 12) return false;
     const uint8_t *p = s->data + a->off;
     uint32_t palette_count = rd32(p), rows = rd32(p + 4), blocks = rd32(p + 8);
@@ -411,7 +418,8 @@ static bool layer_decode(const nine_image_source_t *s, const nine_image_layer_t 
 bool nine_image_bind_source(const nine_image_source_t *s)
 {
     if (s_busy || !s || !s->data || s->size < 128 || s->size > UINT32_MAX ||
-        memcmp(s->data, NINE_IMAGE_MAGIC, 8) || rd32(s->data + 8) != NINE_FORMAT_VERSION ||
+        memcmp(s->data, NINE_IMAGE_MAGIC, 8) ||
+        (rd32(s->data + 8) != NINE_FORMAT_VERSION && rd32(s->data + 8) != NINE_FORMAT_VERSION_2) ||
         rd32(s->data + 12) != s->size ||
         rd32(s->data + 16) != crc32_zero(s->data, s->size, 16, 4)) return false;
     const unsigned counts[] = {20, 28, 36};
@@ -434,7 +442,10 @@ bool nine_image_bind_source(const nine_image_source_t *s)
         // Boot validates structure and payload CRC. JPEG/zlib decode validation
         // is performed on demand before any displayed pixels are overwritten.
     }
-    for (unsigned i = 0; ok && i < 4; ++i) {
+    const uint32_t title_count = rd32(s->data + 8) >= NINE_FORMAT_VERSION_2
+        ? rd32(s->data + 80) : 3u;
+    if (title_count > NINE_MAX_TITLES) ok = false;
+    for (unsigned i = 0; ok && i < title_count; ++i) {
         uint32_t id = rd32(s->data + 44 + i * 4);
         if (id != NINE_NONE && id >= rd32(s->data + 20)) ok = false;
     }
@@ -478,7 +489,8 @@ bool nine_image_bind_bundle(const uint8_t *script, size_t script_size,
                             const uint8_t *images, size_t image_size)
 {
     if (!script || script_size < 256 || script_size > UINT32_MAX ||
-        memcmp(script, NINE_SCRIPT_MAGIC, 8) || rd32(script + 8) != NINE_FORMAT_VERSION ||
+        memcmp(script, NINE_SCRIPT_MAGIC, 8) ||
+        (rd32(script + 8) != NINE_FORMAT_VERSION && rd32(script + 8) != NINE_FORMAT_VERSION_2) ||
         rd32(script + 12) != script_size ||
         rd32(script + 60) > UINT32_MAX / 8 || rd32(script + 68) > UINT32_MAX / 24 ||
         !range_ok(script_size, rd32(script + 64), rd32(script + 60) * 8) ||
@@ -486,6 +498,12 @@ bool nine_image_bind_bundle(const uint8_t *script, size_t script_size,
     nine_image_source_t source = { .data = images, .size = image_size,
                                    .visual = script_visual };
     if (!nine_image_bind_source(&source)) return false;
+    if (rd32(script + 8) >= NINE_FORMAT_VERSION_2) {
+        const uint32_t title_count = rd32(images + 80);
+        const uint32_t script_titles = rd32(script + 148);
+        if (title_count != script_titles || rd32(script + 156) != rd32(images + 16) ||
+            rd32(script + 140) != rd32(images + 84)) return false;
+    }
     s_script = script;
     s_script_size = script_size;
     return true;
@@ -550,16 +568,22 @@ static bool show_layers(const nine_image_layer_t *layers, size_t count)
     if (s_skip_decode) return true;
 #endif
     s_busy = true;
+    uint32_t t0 = now_us();
+    clear_pixels(0);
+    perf_take(&s_perf.clear_max_us, &s_perf.clear_total_us, now_us() - t0);
+    t0 = now_us();
     bool ok = true;
-    for (size_t i = 0; ok && i < count; ++i) ok = layer_decode(&s_source, &layers[i], false);
-    if (ok) {
-        nine_image_clear(0);
-        for (size_t i = 0; ok && i < count; ++i) ok = layer_decode(&s_source, &layers[i], true);
-    }
-    // A failed frame is cleared: never leave stale art that contradicts the
-    // current text, and never publish a half-composited frame.
-    if (!ok) nine_image_clear(0);
+    for (size_t i = 0; ok && i < count; ++i)
+        ok = layer_decode(&s_source, &layers[i], true);
+    perf_take(&s_perf.decode_max_us, &s_perf.decode_total_us, now_us() - t0);
+    // The old code decoded every layer twice (write=false validation, then
+    // write=true). One bounded write pass has the same final pixels and the
+    // same all-or-nothing failure result.
+    if (!ok) clear_pixels(0);
+    t0 = now_us();
     invalidate();
+    perf_take(&s_perf.invalidate_max_us, &s_perf.invalidate_total_us, now_us() - t0);
+    ++s_perf.frames;
     s_busy = false;
     return ok;
 }
@@ -619,7 +643,10 @@ size_t nine_image_scratch_bytes(void) { return sizeof(s_indices) + sizeof(s_jpeg
 uint32_t nine_image_asset_count(void) { return s_bound ? rd32(s_source.data + 20) : 0; }
 bool nine_image_title(unsigned index, uint32_t *image)
 {
-    if (!s_bound || !image || index >= 4) return false;
+    if (!s_bound || !image) return false;
+    const uint32_t count = rd32(s_source.data + 8) >= NINE_FORMAT_VERSION_2
+        ? rd32(s_source.data + 80) : 3u;
+    if (index >= count || index >= NINE_MAX_TITLES) return false;
     *image = rd32(s_source.data + 44 + index * 4);
     return *image != NINE_NONE;
 }
@@ -644,6 +671,8 @@ uint16_t nine_image_test_pixel(unsigned x, unsigned y)
 size_t nine_image_test_largest_allocation(void) { return s_largest_alloc; }
 void nine_image_test_fail_allocation(unsigned call)
 { s_alloc_count = 0; s_fail_alloc = call; }
+void nine_image_test_reset_decode_calls(void) { s_decode_calls = 0; }
+unsigned nine_image_test_decode_calls(void) { return s_decode_calls; }
 void nine_image_test_fail_show(int fail) { s_fail_show = fail; }
 void nine_image_test_disable_decode(int disable) { s_skip_decode = disable; }
 #endif

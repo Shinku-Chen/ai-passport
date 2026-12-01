@@ -95,19 +95,21 @@ run_static_checks() {
         -o "$test_dir/test_gal_app_flow"
     "$test_dir/test_gal_app_flow"
 
-    # 9-nine- Episode 4: source-JS vs C VM differential (requires the pinned
-    # read-only source checkout; the generated trace is not committed).
+    # 9-nine-: source-JS vs C VM differential (requires the pinned read-only
+    # source checkout; the generated trace is not committed).
     if [[ -n "${NINE_SOURCE:-}" ]] && command -v node >/dev/null 2>&1; then
-        node tools/nine_trace.mjs --source "${NINE_SOURCE}" --pack assets/nine/yukiiro \
-            --out "$test_dir/nine_trace.bin"
-        "${CC:-cc}" -std=c11 -O2 -Wall -Wextra -Werror \
-            -Itests/nine -Imain/nine \
-            tests/nine/test_nine_vm_diff.c main/nine/nine_pack.c main/nine/nine_vm.c \
-            tests/nine/tinfl_shim.c -o "$test_dir/test_nine_vm_diff"
-        "$test_dir/test_nine_vm_diff" assets/nine/yukiiro/nine_script.bin \
-            "$test_dir/nine_trace.bin"
-        python3 tools/nine_audit.py --source "${NINE_SOURCE}" --episode yukiiro \
-            --pack assets/nine/yukiiro --report "$test_dir/nine_audit.json"
+        for episode in ${NINE_TRACE_EPISODES:-yukiiro newepisode}; do
+            node tools/nine_trace.mjs --source "${NINE_SOURCE}" --episode "${episode}" \
+                --pack "assets/nine/${episode}" --out "$test_dir/nine_trace_${episode}.bin"
+            "${CC:-cc}" -std=c11 -O2 -Wall -Wextra -Werror \
+                -Itests/nine -Imain/nine \
+                tests/nine/test_nine_vm_diff.c main/nine/nine_pack.c main/nine/nine_vm.c \
+                tests/nine/tinfl_shim.c -o "$test_dir/test_nine_vm_diff_${episode}"
+            "$test_dir/test_nine_vm_diff_${episode}" "assets/nine/${episode}/nine_script.bin" \
+                "$test_dir/nine_trace_${episode}.bin"
+            python3 tools/nine_audit.py --source "${NINE_SOURCE}" --episode "${episode}" \
+                --pack "assets/nine/${episode}" --report "$test_dir/nine_audit_${episode}.json"
+        done
     else
         echo "9-nine source differential: SKIP (set NINE_SOURCE to the pinned 9-nine-rw5 checkout)"
     fi
@@ -119,7 +121,7 @@ run_static_checks() {
         -Imain -Imain/gal -Imain/nine -Imain/nine/tjpgd \
         tests/nine/test_nine_app.c main/nine/nine_app.c main/nine/nine_pack.c \
         main/nine/nine_vm.c main/nine/nine_store.c main/nine/nine_image.c \
-        main/nine/nine_media.c main/nine/tjpgd/tjpgd.c main/gal/gal_text.c \
+        main/nine/nine_media.c main/nine/nine_ogg.c main/nine/tjpgd/tjpgd.c main/gal/gal_text.c \
         main/gal/gal_settings.c tests/nine/nine_ui_stub.c tests/nine/nine_assets_host.c \
         tests/nine/nvs_stub_large.c tests/nine/tinfl_shim.c \
         tests/nine/stubs/esp_heap_caps.c tests/nine/nine_hal_stub.c \
@@ -127,7 +129,7 @@ run_static_checks() {
     "$test_dir/test_nine_app"
 
     # 9-nine- Episode 4: strict choice -> menu -> return regression.
-    "${CC:-cc}" -std=c11 -O1 -Wall -Wextra -Werror         -DNINE_READER -DNINE_APP_HOST -DNINE_IMAGE_HOST -DNINE_MEDIA_HOST -DNINE_STORE_HOST         -Itests/nine/stubs -Itests/nine -Itests/gal_stubs -Icomponents/bsp/include         -Imain -Imain/gal -Imain/nine -Imain/nine/tjpgd         tests/nine/test_nine_menu.c main/nine/nine_app.c main/nine/nine_pack.c         main/nine/nine_vm.c main/nine/nine_store.c main/nine/nine_image.c         main/nine/nine_media.c main/nine/tjpgd/tjpgd.c main/gal/gal_text.c         main/gal/gal_settings.c tests/nine/nine_ui_stub.c tests/nine/nine_assets_host.c         tests/nine/nvs_stub_large.c tests/nine/tinfl_shim.c         tests/nine/stubs/esp_heap_caps.c tests/nine/nine_hal_stub.c         -o "$test_dir/test_nine_menu"
+    "${CC:-cc}" -std=c11 -O1 -Wall -Wextra -Werror         -DNINE_READER -DNINE_APP_HOST -DNINE_IMAGE_HOST -DNINE_MEDIA_HOST -DNINE_STORE_HOST         -Itests/nine/stubs -Itests/nine -Itests/gal_stubs -Icomponents/bsp/include         -Imain -Imain/gal -Imain/nine -Imain/nine/tjpgd         tests/nine/test_nine_menu.c main/nine/nine_app.c main/nine/nine_pack.c         main/nine/nine_vm.c main/nine/nine_store.c main/nine/nine_image.c         main/nine/nine_media.c main/nine/nine_ogg.c main/nine/tjpgd/tjpgd.c main/gal/gal_text.c         main/gal/gal_settings.c tests/nine/nine_ui_stub.c tests/nine/nine_assets_host.c         tests/nine/nvs_stub_large.c tests/nine/tinfl_shim.c         tests/nine/stubs/esp_heap_caps.c tests/nine/nine_hal_stub.c         -o "$test_dir/test_nine_menu"
     "$test_dir/test_nine_menu"
 
     # 9-nine- Episode 4: every pack asset decodes; source-art reference composite.
@@ -139,8 +141,48 @@ run_static_checks() {
     "$test_dir/test_nine_image"
     PYTHONDONTWRITEBYTECODE=1 python3 tools/nine_font_check.py \
         --out assets/nine/yukiiro --source-root main
+    # 9-nine- NewEpisode: production app, image and font checks on the real pack.
+    "${CC:-cc}" -std=c11 -O1 -Wall -Wextra -Werror \
+        -DNINE_READER -DNINE_APP_HOST -DNINE_IMAGE_HOST -DNINE_MEDIA_HOST -DNINE_STORE_HOST \
+        -Itests/nine/stubs -Itests/nine -Itests/gal_stubs -Icomponents/bsp/include \
+        -Imain -Imain/gal -Imain/nine -Imain/nine/tjpgd \
+        tests/nine/test_nine_newepisode.c main/nine/nine_app.c main/nine/nine_pack.c \
+        main/nine/nine_vm.c main/nine/nine_store.c main/nine/nine_image.c \
+        main/nine/nine_media.c main/nine/nine_ogg.c main/nine/tjpgd/tjpgd.c main/gal/gal_text.c \
+        main/gal/gal_settings.c tests/nine/nine_ui_stub.c tests/nine/nine_assets_host.c \
+        tests/nine/nvs_stub_large.c tests/nine/tinfl_shim.c \
+        tests/nine/stubs/esp_heap_caps.c tests/nine/nine_hal_stub.c \
+        -o "$test_dir/test_nine_newepisode"
+    "$test_dir/test_nine_newepisode"
+    "${CC:-cc}" -std=c11 -O1 -Wall -Wextra -Werror -DNINE_IMAGE_HOST \
+        -Itests/nine -Imain/nine -Imain/nine/tjpgd \
+        tests/nine/test_nine_image_newepisode.c main/nine/nine_image.c main/nine/nine_pack.c \
+        main/nine/tjpgd/tjpgd.c tests/nine/tinfl_shim.c tests/nine/nine_assets_host.c \
+        -o "$test_dir/test_nine_image_newepisode"
+    "$test_dir/test_nine_image_newepisode" tests/nine/ref_newepisode_n1_0.txt
+    PYTHONDONTWRITEBYTECODE=1 python3 tools/nine_font_check.py \
+        --out assets/nine/newepisode --source-root main
+    # Real fixed-point libopus/Ogg owner test (Windows host; real decoder).
+    case "$(uname -s)" in
+        MINGW*|MSYS*|CYGWIN*)
+            python3 tools/build_opus_host.py
+            "${CC:-cc}" -std=c11 -O2 -Wall -Wextra -Werror \
+                -DNINE_MEDIA_HOST -DNINE_MEDIA_OWNER_HOST \
+                -Itests/nine/stubs -Itests/nine -Icomponents/bsp/include \
+                -Imain/nine -Icomponents/opus/include \
+                tests/nine/test_nine_media_opus.c main/nine/nine_media.c \
+                main/nine/nine_ogg.c tests/nine/nine_assets_host.c \
+                build/libopus_host.a -o "$test_dir/test_nine_media_opus"
+            "$test_dir/test_nine_media_opus"
+            ;;
+    esac
     if [[ -n "${NINE_LVGL_HOST:-}" ]]; then
         python3 tests/nine/lvgl_host/run.py
+        case "$(uname -s)" in
+            MINGW*|MSYS*|CYGWIN*)
+                NINE_HOST_EPISODE=newepisode NINE_HOST_OPUS=1 python3 tests/nine/lvgl_host/run.py
+                ;;
+        esac
     else
         echo "9-nine real LVGL production path: SKIP (set NINE_LVGL_HOST=1)"
     fi

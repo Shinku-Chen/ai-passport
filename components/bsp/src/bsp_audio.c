@@ -450,7 +450,12 @@ esp_err_t bsp_audio_set_format(uint32_t hz, uint8_t bits, uint8_t ch) {
     esp_codec_dev_sample_info_t fs = {
         .bits_per_sample = bits,
         .channel = ch,
-        .channel_mask = ESP_CODEC_DEV_MAKE_CHANNEL_MASK(0),
+        // 0 lets esp_codec_dev derive the mask from the real channel count:
+        // mono becomes ch2/mask0x1 (one active slot), stereo becomes 0x3 and
+        // keeps I2S in STEREO. A fixed mask0x1 silently played stereo Opus as
+        // mono/half-rate. See the R5 COM5 monitor log: TX slot_mode MONO for a
+        // 2-channel track.
+        .channel_mask = 0,
         .sample_rate = hz,
         .mclk_multiple = 0,          // 0 → 驱动按默认 256xfs 取 MCLK
     };

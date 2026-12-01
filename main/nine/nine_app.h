@@ -48,6 +48,9 @@ typedef struct {
     bool auto_valid;
     bool vm_error;
     bool image_error;
+    bool audio_stop_pending;  // a stop request has no ACK; retry the same action
+    bool pending_end;         // VM is at END but audio release has not been ACKed
+    uint8_t op_pending;       // 0 none, 1 natural finish, 2 fail, 3 skip, 4 start retry
 
     gal_page_t page;
     gal_page_t return_page;   // subpage back target (MENU for SAVE/LOAD/SETTINGS/HISTORY)
@@ -70,6 +73,7 @@ typedef struct {
     int slot_node[NINE_STORE_SLOTS];
     int slot_page[NINE_STORE_SLOTS];
     bool slot_used[NINE_STORE_SLOTS];
+    bool slot_error[NINE_STORE_SLOTS];
 
     uint16_t text_page;
     int page_count;
@@ -81,6 +85,7 @@ typedef struct {
     uint16_t shown_page;
 
     uint16_t key_loop1, key_true, key_clear_true, key_loop_na, key_cf_na;
+    uint16_t key_omk, key_cf_omk, key_clear_omk, key_after_any, key_clear, key_e08;
 
     uint32_t auto_ms;
     uint32_t idle_ms;
@@ -107,6 +112,24 @@ typedef struct {
     uint8_t perm_blob[512];
     size_t perm_size;
     bool perm_valid;
+    bool perm_dirty;         // current memory authority still needs a confirmed write
+    bool perm_ready;         // the old perm record was read/validated (or absent)
+    bool perm_read_error;    // boot/late read failed; original NVS bytes kept
+    bool auto_ready;
+    bool auto_read_error;
+    bool cfg_dirty;
+    uint8_t cfg_changed;     // fields the user changed while cfg was unresolved
+    bool cfg_ready;
+    bool cfg_read_error;
+    bool unlock_dirty;
+    bool unlock_ready;
+    bool unlock_read_error;
+    bool story_started;
+    bool storage_notified;
+    bool storage_due;
+    uint16_t storage_retry_ms;
+    uint8_t storage_fail_count;
+    nine_store_result_t storage_last;
 
     int history_count;
     int history_sel;
@@ -125,7 +148,8 @@ bool nine_app_init(nine_app_t *app);
 void nine_app_key(nine_app_t *app, const nine_key_t *key);
 void nine_app_tick(nine_app_t *app, uint32_t elapsed_ms);
 uint32_t nine_app_idle_ms(const nine_app_t *app);
-void nine_app_flush(nine_app_t *app);
-// Flush progress and stop the audio worker before deep sleep.
-void nine_app_suspend(nine_app_t *app);
+bool nine_app_flush(nine_app_t *app);
+// Stop the audio worker (ACK required) and flush progress before deep sleep.
+// False means the caller must stay awake and retry later.
+bool nine_app_suspend(nine_app_t *app);
 void nine_app_show_sleeping(nine_app_t *app);

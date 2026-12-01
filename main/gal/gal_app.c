@@ -27,8 +27,14 @@ static const char *TAG = "gal";
 // 自动进度最多每 2 秒落盘一次:NVS 擦写寿命有限,而且不需要更实时。
 #define GAL_PROGRESS_SAVE_MS 2000u
 
-LV_FONT_DECLARE(gal_cjk_16);
-LV_FONT_DECLARE(gal_cjk_20);
+#ifndef GAL_FONT_SMALL
+#define GAL_FONT_SMALL gal_cjk_16
+#endif
+#ifndef GAL_FONT_LARGE
+#define GAL_FONT_LARGE gal_cjk_20
+#endif
+LV_FONT_DECLARE(GAL_FONT_SMALL);
+LV_FONT_DECLARE(GAL_FONT_LARGE);
 
 static void enter_event(gal_app_t *app);
 static void render_page(gal_app_t *app);
@@ -1445,7 +1451,7 @@ bool gal_app_init(gal_app_t *app)
         ESP_LOGE(TAG, "LVGL 未就绪");
         return false;
     }
-    const bool ui_ok = gal_ui_create(&app->ui, &gal_cjk_16, &gal_cjk_20);
+    const bool ui_ok = gal_ui_create(&app->ui, &GAL_FONT_SMALL, &GAL_FONT_LARGE);
     if (ui_ok) {
         gal_ui_set_brand(&app->ui, GAL_CONTENT_TITLE, GAL_CONTENT_SUBTITLE);
         gal_ui_set_title_image(&app->ui, gal_content_title_image);

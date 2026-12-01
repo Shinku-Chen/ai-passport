@@ -15,24 +15,28 @@ static void remember(nine_vm_t*v){
 }
 int32_t nine_vm_condition_value(const nine_vm_t*v,uint16_t key){
     if(!v||!v->pack||key>=v->pack->key_count)return 0;
-    // The source overlays just one loop flag, not all persistent variables.
+    // V1 keeps the published Ep4 behaviour. V2 packs declare that conditions
+    // read every persistent variable (E08_count, clear_true, omk, ...).
     if(key==v->pack->loop_key)return v->state.progress[key]?1:0;
+    if((v->pack->feature_flags&NINE_FEATURE_PROGRESS_CONDITIONS)&&
+       nine_pack_key_persistent(v->pack,key))return v->state.progress[key];
     return v->state.flag[key];
 }
-bool nine_vm_matches(const nine_vm_t*v,uint32_t first,uint32_t count){
+static bool matches_mode(const nine_vm_t*v,uint32_t first,uint32_t count,bool progress_mode){
     bool stack[64];unsigned depth=0;
     if(!v||!v->pack||first>v->pack->condition_count||count>v->pack->condition_count-first)return false;
     if(!count)return true;
     for(uint32_t i=0;i<count;i++){
         nine_condition_t c;if(!nine_pack_condition(v->pack,first+i,&c))return false;
-        if(c.op==NINE_COND_AND){
+        if(c.op==NINE_COND_AND||c.op==NINE_COND_OR){
             if(c.value<0||(unsigned)c.value>depth)return false;
-            bool out=true;for(int32_t j=0;j<c.value;j++)out=stack[--depth]&&out;
+            bool out=c.op==NINE_COND_AND;
+            for(int32_t j=0;j<c.value;j++)out=c.op==NINE_COND_AND?(stack[--depth]&&out):(stack[--depth]||out);
             if(depth==64)return false;
             stack[depth++]=out;continue;
         }
         if(depth==64)return false;
-        int32_t cur=nine_vm_condition_value(v,c.key);bool out;
+        int32_t cur=progress_mode?v->state.progress[c.key]:nine_vm_condition_value(v,c.key);bool out;
         switch(c.op){
         case NINE_COND_TRUE:out=true;break;
         case NINE_COND_EQ:out=cur==c.value;break;case NINE_COND_NE:out=cur!=c.value;break;
@@ -42,6 +46,8 @@ bool nine_vm_matches(const nine_vm_t*v,uint32_t first,uint32_t count){
         }stack[depth++]=out;
     }return depth==1&&stack[0];
 }
+bool nine_vm_matches(const nine_vm_t*v,uint32_t first,uint32_t count){return matches_mode(v,first,count,false);}
+bool nine_vm_progress_matches(const nine_vm_t*v,uint32_t first,uint32_t count){return matches_mode(v,first,count,true);}
 static bool apply(nine_vm_t*v,uint32_t first,uint32_t count){
     for(uint32_t i=0;i<count;i++){
         nine_effect_t ef;if(!nine_pack_effect(v->pack,first+i,&ef)||ef.key>=v->pack->key_count)return false;
@@ -185,8 +191,11 @@ size_t nine_vm_progress_encode(const nine_vm_t*v,uint8_t*out,size_t cap){
     for(uint32_t i=0;i<keys;i++)write32(out+24+i*4,(uint32_t)v->state.progress[i]);
     memcpy(out+24+keys*4,v->state.progress_set,NINE_KEY_BYTES);write32(out+size-4,crc32(out,size-4));return size;
 }
+bool nine_vm_progress_validate(const nine_pack_t*p,const uint8_t*d,size_t size){
+    return p&&d&&record(p,d,size,PROGRESS_MAGIC,24+p->key_count*4+2*NINE_KEY_BYTES+4)&&read32(d+20)==p->key_count;
+}
 bool nine_vm_progress_decode(nine_vm_t*v,const uint8_t*d,size_t size){
-    if(!v||!v->pack||!record(v->pack,d,size,PROGRESS_MAGIC,24+v->pack->key_count*4+2*NINE_KEY_BYTES+4)||read32(d+20)!=v->pack->key_count)return false;
+    if(!v||!nine_vm_progress_validate(v->pack,d,size))return false;
     for(uint32_t i=0;i<v->pack->key_count;i++)v->state.progress[i]=(int32_t)read32(d+24+i*4);
     memcpy(v->state.progress_set,d+24+v->pack->key_count*4,NINE_KEY_BYTES);return true;
 }
