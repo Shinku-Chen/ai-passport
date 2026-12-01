@@ -42,6 +42,10 @@ struct _lv_display_t;
 // 不覆盖依赖中可能尚未退出的任务。首次初始化由单一任务串行调用。
 struct _lv_display_t *bsp_lvgl_init(void);
 
+// Landscape variant for 320x240 applications. The physical panel is 240x320;
+// this swaps the axes and keeps the same rounded-corner mask.
+struct _lv_display_t *bsp_lvgl_init_landscape(void);
+
 // LVGL 非线程安全:在【非 LVGL 任务】里操作任何 lv_* 对象前后必须加解锁。
 // LVGL 尚未就绪或超时时 lock 返回 false；只有 lock 成功后才调用 unlock。
 bool bsp_lvgl_lock(int timeout_ms);

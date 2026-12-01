@@ -38,6 +38,9 @@ static bsp_adc_button_t s_drivers[BSP_BTN_COUNT];
 static int64_t s_sample_time;
 static int s_sample_mv = -1;
 static bool s_sample_valid;
+#ifdef GINKA_INPUT_DIAG
+static int8_t s_last_active[BSP_BTN_COUNT] = {-1, -1, -1};
+#endif
 
 static uint8_t button_level(button_driver_t *driver) {
     if (!s_ready) return BUTTON_INACTIVE;
@@ -62,8 +65,15 @@ static uint8_t button_level(button_driver_t *driver) {
         }
     }
     // Half-open windows prevent two keys from matching a shared boundary.
-    return s_sample_mv >= BTN_MV[button->index][0] &&
-           s_sample_mv < BTN_MV[button->index][1] ? BUTTON_ACTIVE : BUTTON_INACTIVE;
+    const int active = (s_sample_mv >= BTN_MV[button->index][0] &&
+                        s_sample_mv < BTN_MV[button->index][1]) ? 1 : 0;
+#ifdef GINKA_INPUT_DIAG
+    if (s_last_active[button->index] != active) {
+        ESP_LOGI(TAG, "diag btn=%u mv=%d active=%d", button->index, s_sample_mv, active);
+        s_last_active[button->index] = active;
+    }
+#endif
+    return active ? BUTTON_ACTIVE : BUTTON_INACTIVE;
 }
 
 static esp_err_t button_driver_delete(button_driver_t *driver) {
@@ -74,6 +84,9 @@ static esp_err_t button_driver_delete(button_driver_t *driver) {
 // 每个按键把"哪个键"随回调带回来。button 组件的回调签名固定,故用 usr_data 传索引。
 static void on_event(void *arg, void *usr_data, bsp_btn_ev_t ev) {
     (void)arg;
+#ifdef GINKA_INPUT_DIAG
+    ESP_LOGI(TAG, "diag event btn=%d ev=%d", (int)(intptr_t)usr_data, (int)ev);
+#endif
     if (!s_ready || !s_cb) return;
     s_cb((bsp_btn_t)(intptr_t)usr_data, ev, s_user);
 }
