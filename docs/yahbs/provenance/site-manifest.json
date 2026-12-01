@@ -1,0 +1,27 @@
+{
+  "source": "https://gal.bigfatfish.cc/",
+  "fetched_utc": "2026-11-27",
+  "note": "Frozen public site bundles used to derive rain/intro semantics. index.js is the minified game bundle; initRegister.js contains the pixi rain generator; index.css contains intro/fadeIn CSS.",
+  "files": {
+    "index.css": {
+      "bytes": 47833,
+      "sha256": "ea9ea5a2be73a70eb62a83976394862149755450ca84d20870d76b6192299cb7"
+    },
+    "index.html": {
+      "bytes": 20980,
+      "sha256": "eed7256bac049a79ec938b8b17298a2f86c55c71a2c592a762e45201e3ada3b9"
+    },
+    "index.js": {
+      "bytes": 1567770,
+      "sha256": "53aa6a9420802cd7f21b41e19f433b7d49e7faf7e7380af87cd1214792994323"
+    },
+    "initRegister.js": {
+      "bytes": 6183,
+      "sha256": "ac7cf1f6912a1c7c6ee78ac7d829bcedf6af178f2db9e86e1e67dfbfb8ef63a0"
+    },
+    "rain-Bd8ZRQ7x.png": {
+      "bytes": 37390,
+      "sha256": "e0935c5335c65986437f2c2e0e7c7cdc3c6bd1e603edf6acf6bf8d232331bb4a"
+    }
+  }
+}

@@ -5,6 +5,15 @@
 #include "../components/bsp/src/bsp_display_lvgl.c"
 
 static lv_display_t display;
+static int32_t stub_hres = 240, stub_vres = 320;
+void lv_display_set_rotation(lv_display_t *disp, lv_display_rotation_t r) {
+    (void)disp;
+    if (r == LV_DISPLAY_ROTATION_90 || r == LV_DISPLAY_ROTATION_270) {
+        stub_hres = 320; stub_vres = 240;
+    } else { stub_hres = 240; stub_vres = 320; }
+}
+int32_t lv_display_get_horizontal_resolution(lv_display_t *disp) { (void)disp; return stub_hres; }
+int32_t lv_display_get_vertical_resolution(lv_display_t *disp) { (void)disp; return stub_vres; }
 static int panel_present = 1, lock_depth, port_live, display_live, callback_live;
 static int fail_lock, fail_port, fail_display, fail_event, init_calls, unlocked_flushes;
 static int panel_token, io_token;

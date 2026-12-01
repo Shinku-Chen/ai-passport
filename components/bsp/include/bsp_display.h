@@ -37,6 +37,11 @@ esp_err_t bsp_display_prepare_deep_sleep(void);
 // 故此处用 struct 形式即可,避免本头文件强行 include lvgl.h。
 struct _lv_display_t;
 
+// 纯几何:返回屏幕圆角遮罩在某一行仍可见的闭区间 [x1,x2]。LVGL 之外的
+// 自绘层(例如游戏舞台 flush 合成)用它保持和 BSP 圆角一致的可见范围。
+bool bsp_display_visible_span(int32_t y, int32_t width, int32_t height,
+                              int32_t radius, int32_t *x1, int32_t *x2);
+
 // 启动 LVGL 与其渲染任务,返回 lv_display_t*。失败返回 NULL；display/回调注册失败
 // 回滚 display 并保留已初始化的 port，后续可重试。port 自身部分初始化失败需重启，
 // 不覆盖依赖中可能尚未退出的任务。首次初始化由单一任务串行调用。
@@ -44,5 +49,9 @@ struct _lv_display_t *bsp_lvgl_init(void);
 
 // LVGL 非线程安全:在【非 LVGL 任务】里操作任何 lv_* 对象前后必须加解锁。
 // LVGL 尚未就绪或超时时 lock 返回 false；只有 lock 成功后才调用 unlock。
+// 把 LVGL 逻辑方向切到横屏 320x240（面板 240x320 由 MADCTL 旋转）。
+// 必须在 bsp_lvgl_init() 之后、创建页面之前调用。
+esp_err_t bsp_lvgl_set_landscape(bool landscape);
+
 bool bsp_lvgl_lock(int timeout_ms);
 void bsp_lvgl_unlock(void);

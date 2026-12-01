@@ -12,6 +12,11 @@ typedef struct { int unused; } lvgl_port_cfg_t;
 #define ESP_LVGL_PORT_INIT_CONFIG() {0}
 #define LV_EVENT_FLUSH_START 1
 #define LV_COLOR_FORMAT_RGB565 1
+typedef enum { LV_DISPLAY_ROTATION_0 = 0, LV_DISPLAY_ROTATION_90,
+               LV_DISPLAY_ROTATION_180, LV_DISPLAY_ROTATION_270 } lv_display_rotation_t;
+void lv_display_set_rotation(lv_display_t *, lv_display_rotation_t);
+int32_t lv_display_get_horizontal_resolution(lv_display_t *);
+int32_t lv_display_get_vertical_resolution(lv_display_t *);
 typedef struct {
     esp_lcd_panel_handle_t panel_handle;
     esp_lcd_panel_io_handle_t io_handle;

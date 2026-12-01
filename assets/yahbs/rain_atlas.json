@@ -1,0 +1,67 @@
+{
+  "source": "rain-Bd8ZRQ7x.png",
+  "source_sha256": "e0935c5335c65986437f2c2e0e7c7cdc3c6bd1e603edf6acf6bf8d232331bb4a",
+  "source_size": [
+    640,
+    640
+  ],
+  "frame_size": [
+    128,
+    640
+  ],
+  "frame_count": 5,
+  "frame_weights": [
+    10,
+    5,
+    2,
+    2,
+    1
+  ],
+  "device_scale": 0.125,
+  "device_frame_size_at_scale_1": [
+    16,
+    80
+  ],
+  "atlas_size": [
+    8,
+    40
+  ],
+  "filter": "box average of 16x16 source alpha cells",
+  "frames": [
+    {
+      "frame": 0,
+      "weight": 10,
+      "atlas_alpha_max": 94,
+      "atlas_alpha_mean": 5.834,
+      "source_alpha_max": 130
+    },
+    {
+      "frame": 1,
+      "weight": 5,
+      "atlas_alpha_max": 77,
+      "atlas_alpha_mean": 3.266,
+      "source_alpha_max": 134
+    },
+    {
+      "frame": 2,
+      "weight": 2,
+      "atlas_alpha_max": 84,
+      "atlas_alpha_mean": 7.047,
+      "source_alpha_max": 108
+    },
+    {
+      "frame": 3,
+      "weight": 2,
+      "atlas_alpha_max": 81,
+      "atlas_alpha_mean": 8.209,
+      "source_alpha_max": 104
+    },
+    {
+      "frame": 4,
+      "weight": 1,
+      "atlas_alpha_max": 72,
+      "atlas_alpha_mean": 3.859,
+      "source_alpha_max": 82
+    }
+  ]
+}

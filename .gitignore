@@ -11,3 +11,7 @@ managed_components/
 /.agents/skills/passport-build
 /.agents/skills/passport-device-test
 /.agents/skills/passport-debug
+# YAHBS local build input: contains original story/image/audio assets and is
+# not redistributed without a license (see docs/yahbs/provenance).
+assets/yahbs/yahbs.pack
+assets/yahbs/source/
