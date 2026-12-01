@@ -10,6 +10,12 @@
 > with `CHANGELOG.zh_CN.md`. The entries currently under `Unreleased` are pending
 > review for the next release; they are not a finalized release history.
 
+## v1.0.0-mahoyo - 2026-12-01
+
+- Added the first AI Passport release of *Witch on the Holy Night*: a complete offline Chinese reader with 23,093 lines, 244 nodes, 100 choices, 29 chapters and 401 CG entries, plus save/load, history, auto, fast-forward, two text sizes and CG/chapter/ending/music galleries. Only the OP animation and its gallery row are removed; both songs remain.
+- Added the Mahoyo reading profile: 320x180 artwork, three 16px or two 20px body lines, a 19px chapter/status bar, 224x126 JPEG backgrounds/CGs and reviewed portrait alternatives.
+- Device acceptance is limited to the checked popup path (title/start with title BGM; trial ending then Continue restoring the original position; 001 long-press across 030 with release stop, 037/401 opening, 401-400-401, boundaries, return selection and continuous CG BGM). Per-image traversal of all 401 entries, sleep/deep-sleep audio, serial-instrumented keys and every route/ending remain unverified.
+
 ## Unreleased
 
 - Added the supplied 80-byte CW2017 profile for the specified 520 mAh cell, including content/update-flag checks, verified writes, the required restart sequence, and bounded SOC-readiness polling.

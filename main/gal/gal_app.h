@@ -1,99 +1,163 @@
-// main/gal/gal_app.h —— 框架骨架的应用状态机。
+// main/gal/gal_app.h —— 《魔法使之夜》移植的应用状态机。
 //
-// 按键语义(框架规范,三键):
-//   启动页     短按确定进入标题页
-//   标题菜单   上/下 移动光标,确定 进入,长按确定 返回
-//   对话页     短按(确定/上/下)= 下一句(打字中先全显);长按确定=游戏内菜单;
-//              长按上=快进,松手停;长按下=自动阅读开关(任意键停)
-//   选项/菜单  上/下 移动,确定 执行,长按确定 返回
-//   列表页     上/下 移动,确定 执行(存档/读档/鉴赏室/章节/结局),长按确定 返回
-//   关于页     上/下 滚动正文,长按确定 返回
+// 按键语义（三键，横屏）：
+//   启动/标题  上/下移动光标；短按确定进入；长按确定返回上一层
+//   正文       短按确定/上/下：打字中先全显，否则先翻正文下一页、翻完再进下一句
+//              长按确定 = 阅读菜单（选项页同样）；长按下 = 自动开/关
+//              长按上 = 从当次起立即逐句快进，松手停（不补一次短按）
+//   选项/列表  上/下移动光标；短按确定执行；长按确定返回
+//   存档/读档  上/下选槽位（4 个/页，共 30），确定保存/读取，长按返回
+//
+// 语义来源：上游 engine.js 的 flag/条件/effect/clear_* 规则，以及 index.ux 的
+// 音乐生命周期、目录 progression 规则、30 槽分页。任何条件与 effect 每句都求值，
+// 快进不跳过分支判定。
 #pragma once
 
+#include "gal_graph.h"
+#include "gal_key.h"
+#include "gal_pack.h"
 #include "gal_progress.h"
 #include "gal_save.h"
 #include "gal_settings.h"
 #include "gal_ui.h"
-#include "gal_unlock.h"
 
 #include <stdbool.h>
 #include <stdint.h>
 
-#define GAL_HISTORY_MAX 16
+#define GAL_HISTORY_ROWS 32
+#define GAL_SLOTS 30
+#define GAL_SLOTS_PER_PAGE 4
+#define GAL_NOTICE_MS 1800
 
-typedef struct {
-    uint8_t btn;   // bsp_btn_t
-    uint8_t ev;    // bsp_btn_ev_t
-} gal_key_t;
+typedef enum {
+    GAL_SEL_NONE = 0,
+    GAL_SEL_TITLE,
+    GAL_SEL_MENU,
+    GAL_SEL_SAVE,
+    GAL_SEL_LOAD,
+    GAL_SEL_SETTINGS,
+    GAL_SEL_GALLERY,
+    GAL_SEL_CG,
+    GAL_SEL_MUSIC,
+    GAL_SEL_STORY_SECTION,
+    GAL_SEL_STORY_ENTRY,
+    GAL_SEL_ABOUT,
+    GAL_SEL_HISTORY,
+} gal_sel_t;
+
+typedef enum {
+    GAL_LIST_MENU = 0,
+    GAL_LIST_SETTINGS,
+    GAL_LIST_SAVE,
+    GAL_LIST_LOAD,
+    GAL_LIST_GALLERY,
+    GAL_LIST_CG,
+    GAL_LIST_MUSIC,
+    GAL_LIST_STORY,
+    GAL_LIST_ENDING,
+    GAL_LIST_HISTORY,
+} gal_list_kind_t;
 
 typedef struct {
     gal_ui_t ui;
+    gal_pack_t pack;
     gal_settings_t settings;
+    gal_progress_t progress;
     gal_save_t save;
-    gal_unlock_t unlock;            // 永久解锁:CG / 章节 / 结局
-    uint32_t flags;                 // 本周目剧情标记(随存档/自动进度保存)
-    gal_progress_t progress;        // 自动进度(继续游戏用它接上)
-    bool progress_dirty;            // 有尚未落盘的进度
-    uint32_t progress_accum_ms;
+
+    gal_vm_t vm;
+    gal_clear_t clear;
+    gal_loc_t loc;
+    bool vm_ready;
+
+    // 来源栈：每个二级/三级界面入栈，返回时按“来源 page + 列表种类 + 光标”
+    // 精确恢复，避免单个 return_page 被覆盖后自循环。
+    struct {
+        uint8_t page;
+        uint8_t list_kind;
+        uint8_t sel_kind;
+        uint8_t story_section;
+        int16_t sel;
+        int16_t sel_window;
+    } nav[6];
+    int nav_depth;
+    bool music_preview;         // 音乐鉴赏里用户显式点的曲目（已受理）
+    bool music_playing_announced; // 首个有效 sink 后才显示“播放”
+    bool audio_fault;           // 音频 owner 失败已传播；阅读停止/标题静音
+    bool text_unresolved;       // 当前正文是未解析 $ref/dummy，不允许当正文
 
     gal_page_t page;
-    gal_page_t return_page;         // 子页面返回的目标
+    gal_page_t return_page;
+    gal_sel_t sel_kind;
+    gal_list_kind_t list_kind;
 
-    gal_modal_t modal;              // 当前弹窗(叠加在存档 / 读档页)
-    gal_page_t modal_page;          // 弹窗所属页面
-    int modal_sel;
-    int modal_action;               // 确认后执行的动作(见 gal_app.c)
-
-    int start_sel;
-    int title_sel;
-    int menu_sel;
+    int sel;
+    int sel_window;
     int settings_sel;
-    int save_sel;
-    int load_sel;
-    int history_sel;
-    int gallery_sel;                // 鉴赏室分类光标
-    int cg_sel;                     // CG 鉴赏网格光标
-    int recall_sel;                 // CG 回想光标
-    int music_sel;                  // 音乐鉴赏光标
-    int chapter_sel;
-    int ending_sel;
-    int choice_sel;
+    int slot_page;
+    int cg_page;
+    int story_section;          // 0..3
+    int pending_slot;
+    bool confirm_visible;
+    int confirm_sel;
+    bool overwrite_pending;
 
-    int event_index;                // 当前事件
-    int page_index;                 // 当前事件内的页
-    int page_count;                 // 当前事件的页数
-    int shown_line;                 // 已显示的行(避免从子页面返回时重新打字)
-    int shown_page;
+    uint32_t frame_offset;      // 当前句在本节点的帧下标
+    int page_index;             // 当前句内的分页下标
+    int page_count;
+    char page_text[GAL_TEXT_CAP];
+    char chapter_label[GAL_LABEL_CAP];
+    char notice[GAL_LABEL_CAP];
+    uint32_t notice_ms;
 
     bool fast_forward;
     uint32_t ff_accum_ms;
+    bool ff_button_held;
     bool auto_mode;
     uint32_t auto_accum_ms;
+    uint32_t auto_wait_ms;
+    bool suppress_click[3];
 
-    const gal_line_t *history[GAL_HISTORY_MAX];   // 只记指针,文本在内容层
+    bool list_held;
+    int list_repeat_dir;
+    uint32_t list_repeat_ms;
+    uint32_t list_hold_ms;      // time since press; accelerates list repeat after a short hold
+    bool progress_dirty;
+    uint32_t progress_accum_ms;
+
+    uint32_t frames_shown;
+    bool media_fault;       // 舞台/立绘解码失败：禁止推进，避免跳过未显示内容
+    bool op_active;
+    bool op_extra;          // 从阅览进入的 OP：播完/跳过回阅览列表同一行
+    bool op_failed;
+    uint16_t op_frame;
+    uint32_t op_accum_ms;
+    uint32_t op_elapsed_ms;
+    uint32_t op_total_ms;
+    gal_list_kind_t op_return_kind;
+    gal_sel_t op_return_sel_kind;
+    int op_return_sel;
+
+    void *tx;                   // 有界 live 状态快照（init 时一次性分配）
+    bool tx_live;               // 快照有效（分配失败时为 false，推进必须可见失败）
+
     int history_count;
+    uint32_t history_off[GAL_HISTORY_ROWS];   // 正文池偏移
+    uint16_t history_node[GAL_HISTORY_ROWS];
 
     int battery_percent;
     uint32_t battery_accum_ms;
     uint32_t idle_ms;
-    char notice[24];
-    uint32_t notice_ms;
+    char error_text[192];
 } gal_app_t;
 
-// 初始化:读设置与存档、建界面、进入启动页。
 bool gal_app_init(gal_app_t *app);
-
-// 处理一次按键(在输入任务里调用,内部自行加 LVGL 锁)。
 void gal_app_key(gal_app_t *app, const gal_key_t *key);
-
-// 周期性 tick:快进/自动推进、提示超时、电量刷新。
 void gal_app_tick(gal_app_t *app, uint32_t elapsed_ms);
-
-// 空闲时长(毫秒),供 main 决定变暗/深睡。
 uint32_t gal_app_idle_ms(const gal_app_t *app);
-
-// 把待写的自动进度立刻落盘(深睡前调用)。
 void gal_app_flush(gal_app_t *app);
-
-// 深睡前在屏幕上显示提示(唤醒后设备会重启)。
 void gal_app_show_sleeping(gal_app_t *app);
+
+// 按键队列溢出后的有界恢复：停止快进并清掉按住类 latch（不伪造短按）。
+void gal_app_force_stop_latches(gal_app_t *app);
+bool gal_app_ok(const gal_app_t *app);

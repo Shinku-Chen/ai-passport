@@ -1,0 +1,896 @@
+{
+  "upstream_pin": "921ce071c533934854aa017b886bb1e77f7f59a8",
+  "reason": "Replace torso/cropped sources with visually reviewed visible-head original art. Pose/expression may differ. Only three kin outfit28 sources have explicit user-approved outfit12 exceptions.",
+  "safe_top_source": 27,
+  "keep_heads_below_header": true,
+  "overrides": {
+    "/common/portraits/p_02f55cac44ab.png": {
+      "replacement_id": "aok_a_19_18_03",
+      "character": "aok",
+      "outfit": "19",
+      "source_outfits": [
+        "19"
+      ],
+      "replacement_outfit": "19",
+      "source_sha256": "1ee7cfcc479d9456cc08016aef9f8683780fee4cb553d1d3c106a0bbcbd9a6fa",
+      "replacement_sha256": "41b3297ee3368830d488ede2e5eaff0b329c2535e9c73f3a4cbf5a253f2c65e5"
+    },
+    "/common/portraits/p_06de37fefb40.png": {
+      "replacement_id": "aok_a_04_25_02",
+      "character": "aok",
+      "outfit": "04",
+      "source_outfits": [
+        "04"
+      ],
+      "replacement_outfit": "04",
+      "source_sha256": "c69dae43564360f465d1cff873e26c7f41f9553e600b2aa7b462838fafa4fa93",
+      "replacement_sha256": "e4393d4a23d1caa7656a6785001a30155c260894a632cad4848e321e73da40de"
+    },
+    "/common/portraits/p_09c059c50762.png": {
+      "replacement_id": "aok_a_02_16_05",
+      "character": "aok",
+      "outfit": "02",
+      "source_outfits": [
+        "02"
+      ],
+      "replacement_outfit": "02",
+      "source_sha256": "96f8821476aa223594958039f075997fd5ccd6620b600fcfb7660c058615eeb2",
+      "replacement_sha256": "a093700c9544a64fef2c536cd916c160831f6f168da3f27cbe2f28971028b2cb"
+    },
+    "/common/portraits/p_0da51e42fadc.png": {
+      "replacement_id": "tob_n_00_01_11",
+      "character": "tob",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "ef2685aada80316347c8038905716e820f867059f8805740394d57ddccfd14b1",
+      "replacement_sha256": "6e3f76506558364f51efdd77ebc023a6dd668ec2d8648ec6b91dabd5d5750362"
+    },
+    "/common/portraits/p_0e22fb226e5e.png": {
+      "replacement_id": "sou_a_01_10_13",
+      "character": "sou",
+      "outfit": "01",
+      "source_outfits": [
+        "01"
+      ],
+      "replacement_outfit": "01",
+      "source_sha256": "a2baf6808e7d53b54d265d77aafd51597bbc66f8bd20b7db64f1162fac90d4cd",
+      "replacement_sha256": "ffbda0d2954b0facc471033dabe6918e641e53e59ef732bde6a8c51055b1d5e5"
+    },
+    "/common/portraits/p_10e0d087c281.png": {
+      "replacement_id": "aok_a_12_25_00",
+      "character": "aok",
+      "outfit": "12",
+      "source_outfits": [
+        "12"
+      ],
+      "replacement_outfit": "12",
+      "source_sha256": "8f35626f23327e99028a94ba3fabafe0de5b2572909a35a6f61f4ad4e383ac9d",
+      "replacement_sha256": "6c80badd6ff6ef5c8c44363374f461b8a94e67be9e6467b355b63dcfadc3fa5d"
+    },
+    "/common/portraits/p_11dacda07036.png": {
+      "replacement_id": "ari_a_12_02_07",
+      "character": "ari",
+      "outfit": "12",
+      "source_outfits": [
+        "12"
+      ],
+      "replacement_outfit": "12",
+      "source_sha256": "29daa595766aadf1a2ea3d5462d24a66d0f4bbcb77c3baedbc41c878da9156ae",
+      "replacement_sha256": "307f7c039bdc76f7ee83fac9e885fca8d9bdf26221622ae0851cc974a8e529fc"
+    },
+    "/common/portraits/p_12cb93fa7d1c.png": {
+      "replacement_id": "aok_a_04_25_02",
+      "character": "aok",
+      "outfit": "04",
+      "source_outfits": [
+        "04"
+      ],
+      "replacement_outfit": "04",
+      "source_sha256": "6f196ef94ab0a5e1a70f3e5b3263bfe14b4c49ea682c2abc4b106335cee70a69",
+      "replacement_sha256": "e4393d4a23d1caa7656a6785001a30155c260894a632cad4848e321e73da40de"
+    },
+    "/common/portraits/p_13c719ff68dc.png": {
+      "replacement_id": "beo_a_00_02_07",
+      "character": "beo",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "b86d69fbbdd2cab0cb9ebd278bf4c9818fee0fb133bd029961444554ef3a122b",
+      "replacement_sha256": "78708fabdf0ecbcf4ebc5687e7831053e06b89a75f8a3bbdb3bd8e00b2410d77"
+    },
+    "/common/portraits/p_150ca07f20fa.png": {
+      "replacement_id": "ari_a_01_02_03",
+      "character": "ari",
+      "outfit": "01",
+      "source_outfits": [
+        "01"
+      ],
+      "replacement_outfit": "01",
+      "source_sha256": "19f1b2c15687cef92b0ba86a64a2d906f463fc58b07d5f2f3db7ccd76d7517fb",
+      "replacement_sha256": "4a64e48e0f69abdfa49321bf302016eb40888c813fef78f41b40371de58bcfbe"
+    },
+    "/common/portraits/p_180610a941fa.png": {
+      "replacement_id": "eir_n_00_02_06",
+      "character": "eir",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "f8eb5ac4381ee6e059bd73485bb2faf1c9d559491e348f32cc71cf78c3afcc83",
+      "replacement_sha256": "53161ecf4287ed98dfd4879fe2d3f3b87387c904010a000b6c90410ce8735c53"
+    },
+    "/common/portraits/p_1a108797977b.png": {
+      "replacement_id": "tob_n_00_01_11",
+      "character": "tob",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "9531362987cb077e84b27ae6ec6ac0171c1bc9b04428496871449cf569126267",
+      "replacement_sha256": "6e3f76506558364f51efdd77ebc023a6dd668ec2d8648ec6b91dabd5d5750362"
+    },
+    "/common/portraits/p_1c6570e1d5f1.png": {
+      "replacement_id": "tou_a_00_02_04",
+      "character": "tou",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "03a25051c099913b81aa331a4532348bf41f483d98e5d241a4629c959152f409",
+      "replacement_sha256": "f048f2eb1bb191bd6d020e3614717b298ae67cb968fb24c7eaa61525e2af73b2"
+    },
+    "/common/portraits/p_1ec3d7183844.png": {
+      "replacement_id": "sou_a_12_18_04",
+      "character": "sou",
+      "outfit": "12",
+      "source_outfits": [
+        "12"
+      ],
+      "replacement_outfit": "12",
+      "source_sha256": "68d2e13d6205b67dfa6665295a97d58469a854e936eec8d6c2fdaccb35effb5a",
+      "replacement_sha256": "11d8c38bf238926b29ccb58e9d5bcf52268fc0e38b8f6a6be9cd7aace410c720"
+    },
+    "/common/portraits/p_200fb7fc81ae.png": {
+      "replacement_id": "sou_a_12_18_04",
+      "character": "sou",
+      "outfit": "12",
+      "source_outfits": [
+        "12"
+      ],
+      "replacement_outfit": "12",
+      "source_sha256": "b25afdb3fdea9936fd1c6b88c908ea68bb15f00ab69df9257150eaa45236c3ed",
+      "replacement_sha256": "11d8c38bf238926b29ccb58e9d5bcf52268fc0e38b8f6a6be9cd7aace410c720"
+    },
+    "/common/portraits/p_24563f09486b.png": {
+      "replacement_id": "sou_n_15_03_04",
+      "character": "sou",
+      "outfit": "15",
+      "source_outfits": [
+        "15"
+      ],
+      "replacement_outfit": "15",
+      "source_sha256": "0a97ae9d0f1e64d93327a0bed8eaf5a3d04ace13722f128c5bd999484ccbc23b",
+      "replacement_sha256": "f3eddac889239a9046a98326f34119b7f7d545bd63bf5bf107a0a65443d4657d"
+    },
+    "/common/portraits/p_2883e6ad70db.png": {
+      "replacement_id": "tob_a_01_01_10",
+      "character": "tob",
+      "outfit": "01",
+      "source_outfits": [
+        "01"
+      ],
+      "replacement_outfit": "01",
+      "source_sha256": "452c6b4ad6e5bc84c27266b3f25a0730d186db07133c5dc0b57e20e65c7bdca5",
+      "replacement_sha256": "a442870ed789632a6791affb7ee02fc289d0d579075d61b6a9906450cc8fa799"
+    },
+    "/common/portraits/p_2f24fc5b5599.png": {
+      "replacement_id": "sou_n_08_03_04",
+      "character": "sou",
+      "outfit": "08",
+      "source_outfits": [
+        "08"
+      ],
+      "replacement_outfit": "08",
+      "source_sha256": "37946b0bb86384a8e7dcb1c506d194e186ff6d344976efe44624e4d1f8985a87",
+      "replacement_sha256": "f85dd89af180a19b026b0681a02df3bcb3e9d960f795654f17c82f736156af18"
+    },
+    "/common/portraits/p_32e428a7d120.png": {
+      "replacement_id": "kin_l_12_01_00",
+      "character": "kin",
+      "outfit": "28",
+      "source_outfits": [
+        "28"
+      ],
+      "replacement_outfit": "12",
+      "source_sha256": "282e071cf838893c925daff32ca22c61eb230bfa39ac7414ab5192a52f3ec554",
+      "replacement_sha256": "332c37b2eccefd6924672b5eff9bb6022a2ea3138559c28e3fad371f35321b39",
+      "allow_outfit_change": true,
+      "approval": "mahoyo_kin28_outfit: user allowed the three outfit28 sources to use the same character in outfit12"
+    },
+    "/common/portraits/p_339a5f1c2132.png": {
+      "replacement_id": "aok_l_03_18_00",
+      "character": "aok",
+      "outfit": "03",
+      "source_outfits": [
+        "03"
+      ],
+      "replacement_outfit": "03",
+      "source_sha256": "5f6e432aa11097a21ddd24c6b54182ad7e7d39fd648438a5d2fc42ac4347623f",
+      "replacement_sha256": "255149a021b57b373d6c07fa2883f23a68a23ff3cb9f39624f55ab359b7f4287"
+    },
+    "/common/portraits/p_33dd2fca6ad9.png": {
+      "replacement_id": "sou_a_12_18_04",
+      "character": "sou",
+      "outfit": "12",
+      "source_outfits": [
+        "12"
+      ],
+      "replacement_outfit": "12",
+      "source_sha256": "2aa12532f9c40bfce8152b112b6151baaa7cf872e98ddc257bdd6e82527c8bbd",
+      "replacement_sha256": "11d8c38bf238926b29ccb58e9d5bcf52268fc0e38b8f6a6be9cd7aace410c720"
+    },
+    "/common/portraits/p_37bf07773a7d.png": {
+      "replacement_id": "aok_a_16_14_00",
+      "character": "aok",
+      "outfit": "16",
+      "source_outfits": [
+        "16"
+      ],
+      "replacement_outfit": "16",
+      "source_sha256": "190cc96b7879ba44de8c011d6573c9e680dc6ebe2a963b4d87deb9abfe36ea26",
+      "replacement_sha256": "29b38d742fb4200177a16211846a6c6174d2541e01e66fe327046f12e044b52a"
+    },
+    "/common/portraits/p_386c9287fdca.png": {
+      "replacement_id": "aok_a_02_16_05",
+      "character": "aok",
+      "outfit": "02",
+      "source_outfits": [
+        "02"
+      ],
+      "replacement_outfit": "02",
+      "source_sha256": "bb5f1236196334cc975c4db5052401528f04c121a43b5b760c83828c76058892",
+      "replacement_sha256": "a093700c9544a64fef2c536cd916c160831f6f168da3f27cbe2f28971028b2cb"
+    },
+    "/common/portraits/p_3a51ac712aba.png": {
+      "replacement_id": "tou_a_00_02_04",
+      "character": "tou",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "c0b2e68d91b771fa45893b6db034037c84f78503dceace5af969b98f329cf449",
+      "replacement_sha256": "f048f2eb1bb191bd6d020e3614717b298ae67cb968fb24c7eaa61525e2af73b2"
+    },
+    "/common/portraits/p_3dd43e4dd366.png": {
+      "replacement_id": "aok_a_12_25_00",
+      "character": "aok",
+      "outfit": "12",
+      "source_outfits": [
+        "12"
+      ],
+      "replacement_outfit": "12",
+      "source_sha256": "8753637f6a278b94e037fae341267734b54022f21e0838170354345c085c22f7",
+      "replacement_sha256": "6c80badd6ff6ef5c8c44363374f461b8a94e67be9e6467b355b63dcfadc3fa5d"
+    },
+    "/common/portraits/p_4196b87440da.png": {
+      "replacement_id": "koj_n_00_07_08",
+      "character": "koj",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "1bb7830f5319411a15c58b015017d73b339ed057f2a6799cb221fad88d9bf661",
+      "replacement_sha256": "8f3a4aec24d32a9df6b754beb128abfcd81e1f6bcb975f65c4db4756f982ceae"
+    },
+    "/common/portraits/p_422fce3d231b.png": {
+      "replacement_id": "aok_n_17_14_00",
+      "character": "aok",
+      "outfit": "17",
+      "source_outfits": [
+        "17"
+      ],
+      "replacement_outfit": "17",
+      "source_sha256": "cb1de19d98da0dde7c5100aa7c0ae8ca3c2b939db175ac1f7ec190e23503ffc9",
+      "replacement_sha256": "12b29549fed4e6a52b3e35532068fa9692be8a83b6e627ef4ab2456ad4b8a71e"
+    },
+    "/common/portraits/p_4656ccce29c1.png": {
+      "replacement_id": "sou_n_15_03_04",
+      "character": "sou",
+      "outfit": "15",
+      "source_outfits": [
+        "15"
+      ],
+      "replacement_outfit": "15",
+      "source_sha256": "850e0e9f2d848451be7df7e44a84555aa44d6495d37168670684ef44381bdf7b",
+      "replacement_sha256": "f3eddac889239a9046a98326f34119b7f7d545bd63bf5bf107a0a65443d4657d"
+    },
+    "/common/portraits/p_552e29f1f326.png": {
+      "replacement_id": "sou_a_01_10_13",
+      "character": "sou",
+      "outfit": "01",
+      "source_outfits": [
+        "01"
+      ],
+      "replacement_outfit": "01",
+      "source_sha256": "68fff5117e6c7e78ecb6503b9cb0aff2b291df71c566506e7b1007bf4fbc568f",
+      "replacement_sha256": "ffbda0d2954b0facc471033dabe6918e641e53e59ef732bde6a8c51055b1d5e5"
+    },
+    "/common/portraits/p_56eb1629ab96.png": {
+      "replacement_id": "beo_a_00_02_07",
+      "character": "beo",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "c3c52594dfc40039b8ee616bff93e3a78e34076b82f7ca284641f002e9675da2",
+      "replacement_sha256": "78708fabdf0ecbcf4ebc5687e7831053e06b89a75f8a3bbdb3bd8e00b2410d77"
+    },
+    "/common/portraits/p_5dedf6803a1d.png": {
+      "replacement_id": "tou_a_00_02_04",
+      "character": "tou",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "8a8995503ba70439ed3da94ed34b45a815e8bef849359e5cc0b743837e70e52b",
+      "replacement_sha256": "f048f2eb1bb191bd6d020e3614717b298ae67cb968fb24c7eaa61525e2af73b2"
+    },
+    "/common/portraits/p_6701cf766198.png": {
+      "replacement_id": "aok_a_02_16_05",
+      "character": "aok",
+      "outfit": "02",
+      "source_outfits": [
+        "02",
+        "04"
+      ],
+      "replacement_outfit": "02",
+      "source_sha256": "741836e5d1aa20d3684a1c59f3b176fd82526c185b3e01f9bca998381b0c4863",
+      "replacement_sha256": "a093700c9544a64fef2c536cd916c160831f6f168da3f27cbe2f28971028b2cb"
+    },
+    "/common/portraits/p_677d3b58d6f2.png": {
+      "replacement_id": "eir_n_00_02_06",
+      "character": "eir",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "d7463454b68c7db839632df2c288b38d0ba0fabcb988c3f1b8dee54a95f4c47a",
+      "replacement_sha256": "53161ecf4287ed98dfd4879fe2d3f3b87387c904010a000b6c90410ce8735c53"
+    },
+    "/common/portraits/p_69721a7f72be.png": {
+      "replacement_id": "kin_l_12_01_00",
+      "character": "kin",
+      "outfit": "28",
+      "source_outfits": [
+        "28"
+      ],
+      "replacement_outfit": "12",
+      "source_sha256": "4860ea00cd77c4bdf4b8b80bbf4dfa8990b15be6b63f7c851c8fa1796baaf52f",
+      "replacement_sha256": "332c37b2eccefd6924672b5eff9bb6022a2ea3138559c28e3fad371f35321b39",
+      "allow_outfit_change": true,
+      "approval": "mahoyo_kin28_outfit: user allowed the three outfit28 sources to use the same character in outfit12"
+    },
+    "/common/portraits/p_6b018cf39508.png": {
+      "replacement_id": "tou_a_00_02_04",
+      "character": "tou",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "7ba0a6a1f540a3ee3654050310f1b76b2a8903a80689709b5913e6cd7b8064bd",
+      "replacement_sha256": "f048f2eb1bb191bd6d020e3614717b298ae67cb968fb24c7eaa61525e2af73b2"
+    },
+    "/common/portraits/p_70ba3898e0d8.png": {
+      "replacement_id": "rit_a_00_02_08",
+      "character": "rit",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "cc059044dddbfa0d8c4cc372a12e28291641cbd3b96aeaf3990954cc701eaf91",
+      "replacement_sha256": "9022f555d6635051bae967ab087f2fd66e1d48b89826ed73d10a4776faae673a"
+    },
+    "/common/portraits/p_739ff1508c54.png": {
+      "replacement_id": "eir_n_00_02_06",
+      "character": "eir",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "f4e4d575e73042c1ecbe1ecdce82f28e54951a6ee1620ed241f179e2adad69c1",
+      "replacement_sha256": "53161ecf4287ed98dfd4879fe2d3f3b87387c904010a000b6c90410ce8735c53"
+    },
+    "/common/portraits/p_74cfe6c7bf62.png": {
+      "replacement_id": "sou_a_12_18_04",
+      "character": "sou",
+      "outfit": "12",
+      "source_outfits": [
+        "12"
+      ],
+      "replacement_outfit": "12",
+      "source_sha256": "3a1f23705b82d6f6d75a2100a95b7fdd297c804358062045459b9ce9c72111bf",
+      "replacement_sha256": "11d8c38bf238926b29ccb58e9d5bcf52268fc0e38b8f6a6be9cd7aace410c720"
+    },
+    "/common/portraits/p_76aff64e9830.png": {
+      "replacement_id": "aok_n_17_14_00",
+      "character": "aok",
+      "outfit": "17",
+      "source_outfits": [
+        "17"
+      ],
+      "replacement_outfit": "17",
+      "source_sha256": "5ce1c8b52958c7fa43464d92f91c1721ae9ad2a825fe707e3bffe1a33b12a7c3",
+      "replacement_sha256": "12b29549fed4e6a52b3e35532068fa9692be8a83b6e627ef4ab2456ad4b8a71e"
+    },
+    "/common/portraits/p_770a911be3d9.png": {
+      "replacement_id": "aok_a_12_25_00",
+      "character": "aok",
+      "outfit": "12",
+      "source_outfits": [
+        "12"
+      ],
+      "replacement_outfit": "12",
+      "source_sha256": "4b1e62a4558ae1033be2dae8d31549fb8f91a5e50b977c2412da3095fd29e098",
+      "replacement_sha256": "6c80badd6ff6ef5c8c44363374f461b8a94e67be9e6467b355b63dcfadc3fa5d"
+    },
+    "/common/portraits/p_7fe484bfab5a.png": {
+      "replacement_id": "aok_n_06_21_05",
+      "character": "aok",
+      "outfit": "06",
+      "source_outfits": [
+        "06"
+      ],
+      "replacement_outfit": "06",
+      "source_sha256": "ab875a145b1e15c8e2286832b6df2a01f5434293551263759e1f0cfb06936405",
+      "replacement_sha256": "1a9b609809c8b3d3bdc2dfe17c64799dffdbacdd54a721627d25d068822a5a3a"
+    },
+    "/common/portraits/p_8032b5b97005.png": {
+      "replacement_id": "sou_n_12_08_08",
+      "character": "sou",
+      "outfit": "12",
+      "source_outfits": [
+        "12"
+      ],
+      "replacement_outfit": "12",
+      "source_sha256": "8209a9a8b75128497305716fed0611cb4ecc0432df94cb0e589161e9333e2071",
+      "replacement_sha256": "a0f0eb497c9776ffe8e21402dd5401fb0ce6e32f287ac6d25f2048f1268728ab"
+    },
+    "/common/portraits/p_80496f7966d2.png": {
+      "replacement_id": "ari_a_13_08_02",
+      "character": "ari",
+      "outfit": "13",
+      "source_outfits": [
+        "13"
+      ],
+      "replacement_outfit": "13",
+      "source_sha256": "063c070b971099997a488b16e23b8ca603f678dd8731392cc62a5f87678facdc",
+      "replacement_sha256": "5cb49b6814fb1ffad313c64b595bff0181c1ffa9bd5435bbeb54fc0aa3696a98"
+    },
+    "/common/portraits/p_822d81a3355b.png": {
+      "replacement_id": "aok_a_12_25_00",
+      "character": "aok",
+      "outfit": "12",
+      "source_outfits": [
+        "12"
+      ],
+      "replacement_outfit": "12",
+      "source_sha256": "cd702389a6fec7adb7d2f479c7105a9be7549fdac4a90027a4d8f94990ac0399",
+      "replacement_sha256": "6c80badd6ff6ef5c8c44363374f461b8a94e67be9e6467b355b63dcfadc3fa5d"
+    },
+    "/common/portraits/p_849f78afd208.png": {
+      "replacement_id": "kin_a_25_01_05",
+      "character": "kin",
+      "outfit": "25",
+      "source_outfits": [
+        "25"
+      ],
+      "replacement_outfit": "25",
+      "source_sha256": "47654a24d1005b9f0840a90d6b34feda94db17ddbcb549f9ecb282ad4d1d299c",
+      "replacement_sha256": "685b03beea14d90d2e9b3f77ab3b532ac6751c81c1703ff41e459b207f75fdfb"
+    },
+    "/common/portraits/p_8d36d6cb2088.png": {
+      "replacement_id": "kin_a_01_01_05",
+      "character": "kin",
+      "outfit": "01",
+      "source_outfits": [
+        "01"
+      ],
+      "replacement_outfit": "01",
+      "source_sha256": "599bd4082978ab9998c1ce4e293b3343d27334423916ccf08904c48e26fdac93",
+      "replacement_sha256": "a832eb524c412231db03572d38f203973bdd26f31ef9964b95634d74a1c2e602"
+    },
+    "/common/portraits/p_925a2625ddb9.png": {
+      "replacement_id": "sou_a_01_10_13",
+      "character": "sou",
+      "outfit": "01",
+      "source_outfits": [
+        "01"
+      ],
+      "replacement_outfit": "01",
+      "source_sha256": "f58d5a6536a8907af751d5d7325c3c47b9565d081b297054733c4f00ff74bd00",
+      "replacement_sha256": "ffbda0d2954b0facc471033dabe6918e641e53e59ef732bde6a8c51055b1d5e5"
+    },
+    "/common/portraits/p_92f9fde93a55.png": {
+      "replacement_id": "kin_l_12_01_00",
+      "character": "kin",
+      "outfit": "12",
+      "source_outfits": [
+        "12"
+      ],
+      "replacement_outfit": "12",
+      "source_sha256": "abeaf7b939f0173d568219a876be02d2a3908d6735f6f47d3c804874d2bebe74",
+      "replacement_sha256": "332c37b2eccefd6924672b5eff9bb6022a2ea3138559c28e3fad371f35321b39"
+    },
+    "/common/portraits/p_9881fa605264.png": {
+      "replacement_id": "sou_a_12_18_04",
+      "character": "sou",
+      "outfit": "12",
+      "source_outfits": [
+        "12"
+      ],
+      "replacement_outfit": "12",
+      "source_sha256": "41bb186bb08c49b419038a6cc3964f59f1eb11df487101c350de78d547d8732e",
+      "replacement_sha256": "11d8c38bf238926b29ccb58e9d5bcf52268fc0e38b8f6a6be9cd7aace410c720"
+    },
+    "/common/portraits/p_9a2bd7467943.png": {
+      "replacement_id": "kin_l_12_01_00",
+      "character": "kin",
+      "outfit": "12",
+      "source_outfits": [
+        "12"
+      ],
+      "replacement_outfit": "12",
+      "source_sha256": "9b2a35d25895470c8dc17010e1ebc61b1615602eda36eb8486f2f9e92968c1e5",
+      "replacement_sha256": "332c37b2eccefd6924672b5eff9bb6022a2ea3138559c28e3fad371f35321b39"
+    },
+    "/common/portraits/p_a2e84a95f517.png": {
+      "replacement_id": "kin_a_25_01_05",
+      "character": "kin",
+      "outfit": "25",
+      "source_outfits": [
+        "25"
+      ],
+      "replacement_outfit": "25",
+      "source_sha256": "6672f8ffbb58ecf230b92ec5753676c46cc55162bd6bd20153d818811ffbfe87",
+      "replacement_sha256": "685b03beea14d90d2e9b3f77ab3b532ac6751c81c1703ff41e459b207f75fdfb"
+    },
+    "/common/portraits/p_a3ec5bef8fbf.png": {
+      "replacement_id": "aok_n_06_21_05",
+      "character": "aok",
+      "outfit": "06",
+      "source_outfits": [
+        "06"
+      ],
+      "replacement_outfit": "06",
+      "source_sha256": "453586d1408e0f8a600e6773d9e7e976d146313b08bd104c63370ec8cdb2a36b",
+      "replacement_sha256": "1a9b609809c8b3d3bdc2dfe17c64799dffdbacdd54a721627d25d068822a5a3a"
+    },
+    "/common/portraits/p_a4412c3a393f.png": {
+      "replacement_id": "kin_l_12_01_00",
+      "character": "kin",
+      "outfit": "28",
+      "source_outfits": [
+        "28"
+      ],
+      "replacement_outfit": "12",
+      "source_sha256": "fa338277e20d3b2dcfd7c7efe9fdda8d862dea67d64d143d495914c9b6d8abc2",
+      "replacement_sha256": "332c37b2eccefd6924672b5eff9bb6022a2ea3138559c28e3fad371f35321b39",
+      "allow_outfit_change": true,
+      "approval": "mahoyo_kin28_outfit: user allowed the three outfit28 sources to use the same character in outfit12"
+    },
+    "/common/portraits/p_a5f500e6c022.png": {
+      "replacement_id": "beo_a_00_02_07",
+      "character": "beo",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "e0d49e255e7b12ffacd9dd0e14ee42d352bf8484d506d7e566dade4aff240772",
+      "replacement_sha256": "78708fabdf0ecbcf4ebc5687e7831053e06b89a75f8a3bbdb3bd8e00b2410d77"
+    },
+    "/common/portraits/p_b0de68bfb7a0.png": {
+      "replacement_id": "aok_a_19_18_03",
+      "character": "aok",
+      "outfit": "19",
+      "source_outfits": [
+        "19"
+      ],
+      "replacement_outfit": "19",
+      "source_sha256": "36e927aa9dccbbdd28fcff22b0714071ee1e3c793f334f4864cb82299d49ce40",
+      "replacement_sha256": "41b3297ee3368830d488ede2e5eaff0b329c2535e9c73f3a4cbf5a253f2c65e5"
+    },
+    "/common/portraits/p_b3f5c6a13589.png": {
+      "replacement_id": "sou_a_01_10_13",
+      "character": "sou",
+      "outfit": "01",
+      "source_outfits": [
+        "01"
+      ],
+      "replacement_outfit": "01",
+      "source_sha256": "594f4505b2c952d9448c2c5347e3bc3e96ab0fa27933280a149e3b406a3e36a0",
+      "replacement_sha256": "ffbda0d2954b0facc471033dabe6918e641e53e59ef732bde6a8c51055b1d5e5"
+    },
+    "/common/portraits/p_be03b4cfc864.png": {
+      "replacement_id": "tou_a_00_02_04",
+      "character": "tou",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "bb50054e3974956634790d61069546e09ffad31d23f6c120908ff9a895544fdf",
+      "replacement_sha256": "f048f2eb1bb191bd6d020e3614717b298ae67cb968fb24c7eaa61525e2af73b2"
+    },
+    "/common/portraits/p_c117444e41a9.png": {
+      "replacement_id": "aok_n_07_21_01",
+      "character": "aok",
+      "outfit": "07",
+      "source_outfits": [
+        "07"
+      ],
+      "replacement_outfit": "07",
+      "source_sha256": "6ed38fd86c7f47cd9537179e531dd2a2480863d63b2b8ae34ef726dbd6c11121",
+      "replacement_sha256": "cea2c09e759d23abb25faa1cba3104ec08b9f20041562c3ab384fde954fc428a"
+    },
+    "/common/portraits/p_c283ef167d37.png": {
+      "replacement_id": "aok_l_03_18_00",
+      "character": "aok",
+      "outfit": "03",
+      "source_outfits": [
+        "03"
+      ],
+      "replacement_outfit": "03",
+      "source_sha256": "aaa2148959472921425d42c0920bb5d6ef0f3b3a4f124ee49922d8ab10765968",
+      "replacement_sha256": "255149a021b57b373d6c07fa2883f23a68a23ff3cb9f39624f55ab359b7f4287"
+    },
+    "/common/portraits/p_c44de11959a7.png": {
+      "replacement_id": "yui_a_23_07_05",
+      "character": "yui",
+      "outfit": "23",
+      "source_outfits": [
+        "23"
+      ],
+      "replacement_outfit": "23",
+      "source_sha256": "e7da0d5d5375f6c449e712b00fdfdaeb901290e62e56701a73e15918fd3224cd",
+      "replacement_sha256": "082d45db4aacb7ce5a4b58a4acc3ddb4fd795507c25b943d985bcea194254677"
+    },
+    "/common/portraits/p_c56afb47426b.png": {
+      "replacement_id": "aok_l_03_18_00",
+      "character": "aok",
+      "outfit": "03",
+      "source_outfits": [
+        "03"
+      ],
+      "replacement_outfit": "03",
+      "source_sha256": "83a099b818fbdc18623a6589ee80b0bdb9c080bf9142db98d1c1ff3e9c8351ca",
+      "replacement_sha256": "255149a021b57b373d6c07fa2883f23a68a23ff3cb9f39624f55ab359b7f4287"
+    },
+    "/common/portraits/p_c5b3937ef498.png": {
+      "replacement_id": "aok_n_06_21_05",
+      "character": "aok",
+      "outfit": "06",
+      "source_outfits": [
+        "06"
+      ],
+      "replacement_outfit": "06",
+      "source_sha256": "9e1d6f219b6b841099dbf620d13f9828bbc9197acd4c33940887833ab2b787cb",
+      "replacement_sha256": "1a9b609809c8b3d3bdc2dfe17c64799dffdbacdd54a721627d25d068822a5a3a"
+    },
+    "/common/portraits/p_c67f49889c2f.png": {
+      "replacement_id": "aok_a_02_16_05",
+      "character": "aok",
+      "outfit": "02",
+      "source_outfits": [
+        "02"
+      ],
+      "replacement_outfit": "02",
+      "source_sha256": "92cff90e9f2cdee164c9364fdafccd31859cce5b2007f65fc7a84ac202d14d35",
+      "replacement_sha256": "a093700c9544a64fef2c536cd916c160831f6f168da3f27cbe2f28971028b2cb"
+    },
+    "/common/portraits/p_c783997873c4.png": {
+      "replacement_id": "aok_n_06_21_05",
+      "character": "aok",
+      "outfit": "06",
+      "source_outfits": [
+        "06"
+      ],
+      "replacement_outfit": "06",
+      "source_sha256": "787080009f0c38c15293398acb35a1f4c0441eb106e80eb76c9ea9f93628c229",
+      "replacement_sha256": "1a9b609809c8b3d3bdc2dfe17c64799dffdbacdd54a721627d25d068822a5a3a"
+    },
+    "/common/portraits/p_c7fd52474db6.png": {
+      "replacement_id": "kin_a_01_01_05",
+      "character": "kin",
+      "outfit": "01",
+      "source_outfits": [
+        "01"
+      ],
+      "replacement_outfit": "01",
+      "source_sha256": "96dd9432af35f17bcfb249c0c5587f14b7390547151600f314714d35d187d888",
+      "replacement_sha256": "a832eb524c412231db03572d38f203973bdd26f31ef9964b95634d74a1c2e602"
+    },
+    "/common/portraits/p_caaf06bd7b06.png": {
+      "replacement_id": "beo_a_00_02_07",
+      "character": "beo",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "8fbd6cb72140797faee3a3725416cdc0f677bfc312cb847ce51cdfa1c1eec17d",
+      "replacement_sha256": "78708fabdf0ecbcf4ebc5687e7831053e06b89a75f8a3bbdb3bd8e00b2410d77"
+    },
+    "/common/portraits/p_cf618516aaf3.png": {
+      "replacement_id": "aok_a_02_16_05",
+      "character": "aok",
+      "outfit": "02",
+      "source_outfits": [
+        "02",
+        "04"
+      ],
+      "replacement_outfit": "02",
+      "source_sha256": "3fec78569dda439338254f1d9de83ba3ef08c809f385f0b8ffa6c2fa4651d2c7",
+      "replacement_sha256": "a093700c9544a64fef2c536cd916c160831f6f168da3f27cbe2f28971028b2cb"
+    },
+    "/common/portraits/p_d09d17f356e7.png": {
+      "replacement_id": "kin_a_01_01_05",
+      "character": "kin",
+      "outfit": "01",
+      "source_outfits": [
+        "01"
+      ],
+      "replacement_outfit": "01",
+      "source_sha256": "14e5f10078909fb02316253e80f6c5a74b95481d48ef7329eb0e791440932421",
+      "replacement_sha256": "a832eb524c412231db03572d38f203973bdd26f31ef9964b95634d74a1c2e602"
+    },
+    "/common/portraits/p_d0bdbb37d07e.png": {
+      "replacement_id": "aok_a_04_25_02",
+      "character": "aok",
+      "outfit": "04",
+      "source_outfits": [
+        "04"
+      ],
+      "replacement_outfit": "04",
+      "source_sha256": "f5c7cf166a9efb76a292bbed9ae3e20cf34317c669aec66910163c602e58c9a2",
+      "replacement_sha256": "e4393d4a23d1caa7656a6785001a30155c260894a632cad4848e321e73da40de"
+    },
+    "/common/portraits/p_d2d8a05cfb3f.png": {
+      "replacement_id": "tou_a_00_02_04",
+      "character": "tou",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "919a51892023eb3f562a101cceb343a588b6235b9adda4cfd1bdf7b9a42eb13d",
+      "replacement_sha256": "f048f2eb1bb191bd6d020e3614717b298ae67cb968fb24c7eaa61525e2af73b2"
+    },
+    "/common/portraits/p_de2996360bb6.png": {
+      "replacement_id": "rit_a_00_02_08",
+      "character": "rit",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "2dd8387e3ac5cce8db3aead7d6f746c48283e734acb13d85ddea7a3151df58f9",
+      "replacement_sha256": "9022f555d6635051bae967ab087f2fd66e1d48b89826ed73d10a4776faae673a"
+    },
+    "/common/portraits/p_dee8bb9e87b1.png": {
+      "replacement_id": "rit_a_00_02_08",
+      "character": "rit",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "20b7ee6c0bdccdb74c9fc6ad169f272b8100b41dffa85ad62f2f418afd295503",
+      "replacement_sha256": "9022f555d6635051bae967ab087f2fd66e1d48b89826ed73d10a4776faae673a"
+    },
+    "/common/portraits/p_e930c127caac.png": {
+      "replacement_id": "koj_a_01_07_14",
+      "character": "koj",
+      "outfit": "01",
+      "source_outfits": [
+        "01"
+      ],
+      "replacement_outfit": "01",
+      "source_sha256": "ace4058d007d0ea32edea01f0d0d7ba3fbadeca427f7e4642ce5d661c99b95f3",
+      "replacement_sha256": "f0c4a55d088f8e8704bccbae3f850bc969aa90ac3e998c2b7defb1db8c859fe9"
+    },
+    "/common/portraits/p_ee383d63f7f7.png": {
+      "replacement_id": "aok_a_12_25_00",
+      "character": "aok",
+      "outfit": "12",
+      "source_outfits": [
+        "12"
+      ],
+      "replacement_outfit": "12",
+      "source_sha256": "eaf7c78f7573c6b0e556d62d2dc477b563d5f6c145b9d32f1d99947382735046",
+      "replacement_sha256": "6c80badd6ff6ef5c8c44363374f461b8a94e67be9e6467b355b63dcfadc3fa5d"
+    },
+    "/common/portraits/p_f6cd6cdea956.png": {
+      "replacement_id": "tob_n_00_01_11",
+      "character": "tob",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "91b7d7312668c1568161f0635055f88a63c9195c865a776cf758a920537d7c3f",
+      "replacement_sha256": "6e3f76506558364f51efdd77ebc023a6dd668ec2d8648ec6b91dabd5d5750362"
+    },
+    "/common/portraits/p_f91866b46599.png": {
+      "replacement_id": "beo_a_00_02_07",
+      "character": "beo",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "3a3e0adb71c4f7daa0017b8fb9e5f26f727ebe2fbc3fa765376093efb046a32a",
+      "replacement_sha256": "78708fabdf0ecbcf4ebc5687e7831053e06b89a75f8a3bbdb3bd8e00b2410d77"
+    },
+    "/common/portraits/p_f973e40a602d.png": {
+      "replacement_id": "beo_a_00_02_07",
+      "character": "beo",
+      "outfit": "00",
+      "source_outfits": [
+        "00"
+      ],
+      "replacement_outfit": "00",
+      "source_sha256": "b5310277225f95a46edb39b371fe2fb2bc126368d64ab64e6f1c55bcfd588646",
+      "replacement_sha256": "78708fabdf0ecbcf4ebc5687e7831053e06b89a75f8a3bbdb3bd8e00b2410d77"
+    },
+    "/common/portraits/p_fa1d4a4fd844.png": {
+      "replacement_id": "tob_l_05_07_00",
+      "character": "tob",
+      "outfit": "05",
+      "source_outfits": [
+        "05"
+      ],
+      "replacement_outfit": "05",
+      "source_sha256": "3443c8935f63434ddc71508df4b2e74276551403e947f02efb5f5658a60b3681",
+      "replacement_sha256": "2d842f687d3d19e9cff766cd8fc05a88197a9111a931c3008822d7cee417b560"
+    },
+    "/common/portraits/p_fc4276b0d4c9.png": {
+      "replacement_id": "aok_n_06_21_05",
+      "character": "aok",
+      "outfit": "06",
+      "source_outfits": [
+        "06"
+      ],
+      "replacement_outfit": "06",
+      "source_sha256": "1cbe6e51c8d84f7088038493e523875046082e27113c275f55b1b6b4c29e6ec1",
+      "replacement_sha256": "1a9b609809c8b3d3bdc2dfe17c64799dffdbacdd54a721627d25d068822a5a3a"
+    },
+    "/common/portraits/p_ff918b101f78.png": {
+      "replacement_id": "aok_a_02_16_05",
+      "character": "aok",
+      "outfit": "02",
+      "source_outfits": [
+        "02"
+      ],
+      "replacement_outfit": "02",
+      "source_sha256": "708c22d86496743c8096e8721e9372ea2d8c01f8ee137c4fe98d623412cc9795",
+      "replacement_sha256": "a093700c9544a64fef2c536cd916c160831f6f168da3f27cbe2f28971028b2cb"
+    }
+  }
+}

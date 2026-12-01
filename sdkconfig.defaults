@@ -31,14 +31,19 @@ CONFIG_LV_MEM_SIZE_KILOBYTES=64
 # --- 系统 ---
 CONFIG_FREERTOS_HZ=1000
 
-# --- Bluetooth LE / NimBLE ---
-# ESP32-C3 仅支持 BLE；示例只启用单连接 peripheral 所需的最小 host 配置。
-CONFIG_BT_ENABLED=y
-CONFIG_BT_NIMBLE_ENABLED=y
-CONFIG_BT_NIMBLE_ROLE_CENTRAL=n
-CONFIG_BT_NIMBLE_ROLE_PERIPHERAL=y
-CONFIG_BT_NIMBLE_ROLE_BROADCASTER=y
-CONFIG_BT_NIMBLE_ROLE_OBSERVER=n
-CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
-CONFIG_BT_NIMBLE_HOST_BASED_PRIVACY=n
-CONFIG_BT_NIMBLE_NVS_PERSIST=n
+# --- Bluetooth ---
+# 本作是单机阅读器，不需要 BLE；关掉可把 NimBLE 的静态 DRAM 让给图像合成。
+CONFIG_BT_ENABLED=n
+
+# --- main 任务栈 ---
+# 开机会加载/校验内容包（最大单帧 720 B），后续所有绘制都在输入任务里做；
+# 默认 3584 太紧，这里给 main 和输入任务都留出余量（见 docs/.../mahoyo-port.md）。
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=6144
+
+# FreeRTOS 定时器任务栈(字)：默认 2048 字 = 8 KB，本应用回调只做入队，
+# 降到 1024 字(4 KB)可把内部堆让给媒体/音频。
+CONFIG_FREERTOS_TIMER_TASK_STACK_DEPTH=1536
+
+# Lossless font storage and size optimization; assertions and watchdog remain enabled.
+CONFIG_LV_USE_FONT_COMPRESSED=y
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y

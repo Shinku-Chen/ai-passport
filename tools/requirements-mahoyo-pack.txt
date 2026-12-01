@@ -1,0 +1,4 @@
+Pillow==12.3.0
+numpy==2.5.2
+PyOgg==0.6.14a1
+zopfli==0.4.3

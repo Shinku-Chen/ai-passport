@@ -1,0 +1,12 @@
+[
+ {"node":"2_2","index":199,"text":"x$002480n","ctd":"002480","reason":"CTD line empty at conversion; control suffix x/n"},
+ {"node":"5a_8","index":125,"text":"$005273n","ctd":"005273","reason":"CTD line empty at conversion; n suffix"},
+ {"node":"5a_12","index":59,"text":"$004295n","ctd":"004295","reason":"CTD line empty at conversion; n suffix"},
+ {"node":"5b_14","index":212,"text":"$006200c1n","ctd":"006200","reason":"CTD line empty; c1/n control; bg change"},
+ {"node":"7_1","index":40,"text":"x$008606n","ctd":"008606","reason":"CTD line empty; x/n control"},
+ {"node":"b_9","index":87,"text":"x$016646n","ctd":"016646","reason":"CTD line empty; x/n control"},
+ {"node":"c_10","index":60,"text":"$017078n","ctd":"017078","reason":"CTD line empty; n control; bg change"},
+ {"node":"c_10","index":69,"text":"$017087n","ctd":"017087","reason":"CTD line empty; n control; bg change"},
+ {"node":"c_10","index":85,"text":"$017103n","ctd":"017103","reason":"CTD line empty; n control; bg change"},
+ {"node":"1dot5_3","index":260,"text":"＆ダミー＆c5$001615n","ctd":"001615","reason":"dummy marker + c5/n control; bg change"}
+]

@@ -1,42 +1,38 @@
-// main/gal/gal_save.h —— 骨架的存档槽位(3 个,NVS 持久化)。
+// main/gal/gal_save.h —— 30 个浮签存档槽（NVS galsave/slotNN）。
 //
-// 骨架不存真正的剧本数据:每个槽位记录事件下标与所在章节名,足以驱动
-// 存档页、读档页、覆盖确认与空状态弹窗。
+// 一条存档只保存「实时运行状态」：节点/帧下标、f20/f21/f22、progression，
+// 以及给列表用的预览串；永久资格（clear_*）在 gal_progress 里，不进槽位。
+// 版本 3：增加 pack_crc32 + section；读档前校验包/节点/帧边界。
+// 读到坏记录时返回 false，绝不覆盖 live。
 #pragma once
+
+#include "gal_graph.h"
 
 #include <stdbool.h>
 #include <stdint.h>
 
-#define GAL_SAVE_SLOTS 3
-#define GAL_SAVE_CHAPTER_LEN 28
+#define GAL_SAVE_SLOTS 30
+#define GAL_SAVE_PREVIEW 40
+#define GAL_SAVE_VERSION 3
 
 typedef struct {
-    uint8_t occupied;
-    uint16_t event_index;                  // 事件下标
-    uint16_t page_index;                   // 事件内的页
-    char chapter[GAL_SAVE_CHAPTER_LEN];    // 章节名(槽位里显示)
-    uint8_t reserved;
-    uint32_t flags;                        // 本周目剧情标记(不跨 NewGame)
-} gal_slot_t;
+    uint16_t version;
+    uint8_t progression;
+    uint8_t section;       // node.section at save time
+    uint16_t node;
+    uint32_t index;
+    uint32_t pack_crc32;   // body_crc32 of the exact pack; 0/foreign rejected
+    int32_t flag[GAL_VM_FLAGS];
+    uint16_t preview_len;
+    char preview[GAL_SAVE_PREVIEW];
+} gal_save_slot_t;
 
 typedef struct {
-    gal_slot_t slots[GAL_SAVE_SLOTS];
+    uint8_t valid[GAL_SAVE_SLOTS];
+    gal_save_slot_t slots[GAL_SAVE_SLOTS];
 } gal_save_t;
 
-// NVS 准备(失败时存档只在本次运行内有效)。
-bool gal_save_init(void);
-
-// 读取全部槽位;没有记录时清空并返回 false。
-bool gal_save_load(gal_save_t *save);
-
-// 写回全部槽位。
-bool gal_save_store(const gal_save_t *save);
-
-// 清空内存中的槽位。
-void gal_save_clear(gal_save_t *save);
-
-// 是否至少有一个存档。
-bool gal_save_any(const gal_save_t *save);
-
-// 最近一次存档的槽位下标(没有存档时返回 -1)。
-int gal_save_latest(const gal_save_t *save);
+void gal_save_load_all(gal_save_t *s);
+bool gal_save_write(int index, const gal_save_slot_t *slot);
+bool gal_save_erase(int index);
+bool gal_save_any(const gal_save_t *s);

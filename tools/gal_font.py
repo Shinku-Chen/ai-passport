@@ -213,6 +213,80 @@ def build_cmaps(codepoints: list) -> list:
     return entries
 
 
+def rle_encode(v):
+ bits=[];state=0;prev=0;count=0;first=True;i=0
+ def put(x,n):bits.extend((int(x)>>j)&1 for j in range(n-1,-1,-1))
+ while i<len(v):
+  x=v[i]
+  if state==0:
+   put(x,4);state=1 if not first and x==prev else 0;count=0;prev=x;first=False;i+=1
+  elif state==1:
+   if x!=prev:put(0,1);put(x,4);prev=x;state=0;i+=1
+   elif count<10:put(1,1);count+=1;i+=1
+   else:
+    put(1,1);k=i+1
+    while k<len(v) and v[k]==prev:k+=1
+    count=min(63,k-i);put(count,6);state=2;i+=1
+  else:
+   count-=1
+   if count==0:put(x,4);prev=x;state=0
+   else:assert x==prev
+   i+=1
+ while len(bits)%8:bits.append(0)
+ return bytes(sum(bits[i+j]<<(7-j) for j in range(8)) for i in range(0,len(bits),8))+b'\0'
+def rle_decode(b,n):
+ pos=0;state=0;prev=0;count=0;v=[]
+ def get(k):
+  nonlocal pos
+  z=0
+  for i in range(k):z=(z<<1)|((b[pos//8]>>(7-pos%8))&1);pos+=1
+  return z
+ for i in range(n):
+  if state==0:
+   x=get(4)
+   if pos!=4 and x==prev:state=1;count=0
+   prev=x
+  elif state==1:
+   repeat=get(1);count+=1
+   if repeat:
+    x=prev
+    if count==11:
+     count=get(6)
+     if count:state=2
+     else:x=get(4);prev=x;state=0
+   else:x=get(4);prev=x;state=0
+  else:
+   x=prev;count-=1
+   if count==0:x=get(4);prev=x;state=0
+  v.append(x)
+ return v
+
+def compress_font_source(text):
+    """Lossless LVGL row-XOR + RLE; every original 4bpp sample is retained."""
+    match = re.search(r"const uint8_t glyph_bitmap\[\]\s*=\s*\{(.*?)\n\};", text, re.S)
+    raw = bytes(int(x, 16) for x in re.findall(r"0x([0-9a-fA-F]{2})", match.group(1)))
+    pattern = r"\{\s*\.bitmap_index\s*=\s*(\d+),\s*\.adv_w\s*=\s*(\d+),\s*\.box_w\s*=\s*(\d+),\s*\.box_h\s*=\s*(\d+),\s*\.ofs_x\s*=\s*(-?\d+),\s*\.ofs_y\s*=\s*(-?\d+)\s*\}"
+    pool = bytearray(b"\0"); lookup = {b"\0": 0}
+    def descriptor(hit):
+        off, adv, bw, bh, ox, oy = map(int, hit.groups())
+        values = [(raw[off + i // 2] >> (4 if i % 2 == 0 else 0)) & 15 for i in range(bw * bh)]
+        filtered = [values[y*bw+x] ^ (values[(y-1)*bw+x] if y else 0)
+                    for y in range(bh) for x in range(bw)]
+        encoded = rle_encode(filtered)
+        if rle_decode(encoded, len(filtered)) != filtered:
+            raise ValueError("font RLE round trip")
+        if encoded not in lookup:
+            lookup[encoded] = len(pool); pool.extend(encoded)
+        return re.sub(r"\.bitmap_index\s*=\s*\d+", ".bitmap_index = " + str(lookup[encoded]), hit.group(0))
+    text = re.sub(pattern, descriptor, text)
+    data = "\n" + "\n".join("    " + ", ".join(f"0x{x:02x}" for x in pool[i:i+16]) + ","
+                              for i in range(0, len(pool), 16))
+    match = re.search(r"const uint8_t glyph_bitmap\[\]\s*=\s*\{(.*?)\n\};", text, re.S)
+    text = text[:match.start(1)] + data + text[match.end(1):]
+    text = re.sub(r"\.bitmap_format\s*=\s*0[^\n]*", ".bitmap_format = 1, /* Lossless LVGL row-XOR/RLE */", text)
+    text = re.sub(r"\.static_bitmap\s*=\s*1", ".static_bitmap = 0", text)
+    return text
+
 # ---------------------------------------------------------------- 生成 C 文件
 def emit_font(name: str, size: int, codepoints: list, glyphs: dict, line_height: int,
               base_line: int) -> str:
@@ -316,7 +390,7 @@ def emit_font(name: str, size: int, codepoints: list, glyphs: dict, line_height:
     w("    .user_data = NULL,\n")
     w("};\n\n")
     w(f"#endif /* {guard} */\n")
-    return out.getvalue()
+    return compress_font_source(out.getvalue())
 
 
 # ---------------------------------------------------------------- 回读校验
@@ -358,7 +432,7 @@ def parse_font(path: str) -> dict:
     cmap_num = int(re.search(r"\.cmap_num\s*=\s*(\d+)", text).group(1))
     if cmap_num != len(cmaps):
         raise SystemExit(f"{path}: cmap_num {cmap_num} != 实际 {len(cmaps)}")
-    return {"bitmap": data, "dsc": dsc, "cmaps": cmaps, "line_height": line_height,
+    return {"bitmap_format": int(re.search(r"\.bitmap_format\s*=\s*(\d+)", text).group(1)), "bitmap": data, "dsc": dsc, "cmaps": cmaps, "line_height": line_height,
             "base_line": base_line}
 
 
@@ -385,6 +459,12 @@ def decode_glyph(font: dict, cp: int):
         return None
     bi, adv_w, bw, bh, ofs_x, ofs_y = font["dsc"][gid]
     nibbles = []
+    if font.get("bitmap_format", 0):
+        values = rle_decode(font["bitmap"][bi:], bw * bh)
+        if font["bitmap_format"] == 1:
+            for y in range(1, bh):
+                for x in range(bw): values[y*bw+x] ^= values[(y-1)*bw+x]
+        return (adv_w, bw, bh, ofs_x, ofs_y, values)
     for i in range(bw * bh):
         bitpos = bi * 8 + i * 4
         byte = font["bitmap"][bitpos // 8]
@@ -506,6 +586,21 @@ def generate(args) -> int:
     return rc
 
 
+def write_bitmap_oracle(out_dir, dest):
+    """Decoded A8 reference for the real LVGL compressed-font host regression."""
+    import struct
+    with open(dest, "wb") as out:
+        for size in SIZES:
+            font = parse_font(os.path.join(out_dir, f"gal_cjk_{size}.c"))
+            for cp in range(65536):
+                glyph = decode_glyph(font, cp)
+                if glyph is None:
+                    continue
+                adv, bw, bh, x, y, values = glyph
+                out.write(struct.pack("<7i", size, cp, adv, bw, bh, x, y))
+                out.write(bytes(v * 17 for v in values))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--font", help="源字体 TTF/OTF(生成时必填)")
@@ -514,8 +609,13 @@ def main() -> int:
                     help="资源包路径,可给多次(字符集取并集)")
     ap.add_argument("--source-root", default="main")
     ap.add_argument("--out-dir", default="assets/fonts")
+    ap.add_argument("--oracle-output", help="Write decoded A8 glyphs for the LVGL host oracle")
     ap.add_argument("--check", action="store_true", help="只做覆盖/结构自检,不生成")
     args = ap.parse_args()
+
+    if args.oracle_output:
+        write_bitmap_oracle(args.out_dir, args.oracle_output)
+        return 0
 
     codepoints = sorted(ord(c) for c in
                         required_chars(args.pack, args.source_root, args.out_dir))

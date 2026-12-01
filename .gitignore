@@ -11,3 +11,10 @@ managed_components/
 /.agents/skills/passport-build
 /.agents/skills/passport-device-test
 /.agents/skills/passport-debug
+
+# 本作内容包构建产物(由 tools/mahoyo_pack.py 生成,不入库)
+build-pack/
+build-pack-ref/
+build-pack-floor/
+build-baseline/
+__pycache__/

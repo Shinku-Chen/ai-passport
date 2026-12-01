@@ -1,238 +1,157 @@
-// main/gal/gal_ui.h —— 框架骨架的 LVGL 界面层（竖屏 240x320）。
+// main/gal/gal_ui.h —— 《魔法使之夜》移植的 LVGL 界面层（320×240 横屏）。
 //
-// 版面(框架规范,与原型 240x320 竖屏一致):
-//   画面区      y 0..209   :程序绘制的渐变背景
-//   名牌        对话框面板上沿外侧、左对齐
-//   对话框面板  y 210..319 :正文(贴底、可调透明度)
-// 全屏页面盖住整屏;启动页、标题页、对话页与过场、结局共用同一层背景。
+// 版面（与上游 REDMI Watch 5 版面同构，按 320×240 重排）：
+//   y   0..179  剧情舞台：16:9 全宽 320×180（背景 + 立绘合成图）
+//   y 180..239  对话框：60 px 贴底，16px 档 3 行、20px 档 2 行
+// 章节名/状态（自动、快进）叠在舞台左上/右上；名牌与正文都在面板内。
 //
-// 本模块只负责“把给定的内容画出来”,页面切换与按键语义在 gal_app.c。
+// 内部把「菜单/存档/读档/设置/历史/鉴赏/章节/关于」合并成同一个可复用列表页：
+// 同一时刻只会显示一个列表，页面标题与行内容由 gal_app 提供，避免为每一屏
+// 都常驻一批行对象（真机教训：常驻行对象会吃掉 LVGL 池并拖垮绘制）。
+//
+// 本模块只画“给定内容”，页面与按键语义在 gal_app.c；图像解码/合成在 gal_media.c。
 #pragma once
 
-#include "gal_content.h"
 #include "lvgl.h"
 
 #include <stdbool.h>
 #include <stdint.h>
 
-#define GAL_UI_W 240
-#define GAL_UI_H 320
+#define GAL_UI_W 320
+#define GAL_UI_H 240
+#define GAL_STAGE_H 180
+#define GAL_PANEL_Y GAL_STAGE_H
+#define GAL_PANEL_H (GAL_UI_H - GAL_STAGE_H)
 
-// 对话框面板:贴底 110px(框架竖屏规范:16px 档 5 行 / 20px 档 4 行)。
-#define GAL_PANEL_H 110
-#define GAL_PANEL_Y (GAL_UI_H - GAL_PANEL_H)
-#define GAL_TEXT_X 10
+#define GAL_TEXT_X 6
+// 顶部章节/状态槽（压在阅读图上方，与正文面板不相交）
+#define GAL_TOPBAR_H 19
 #define GAL_TEXT_W (GAL_UI_W - 2 * GAL_TEXT_X)
-#define GAL_LINE_H_SMALL 20
-#define GAL_LINE_H_LARGE 24
-#define GAL_TEXT_LINES_SMALL 5
-#define GAL_TEXT_LINES_LARGE 4
-#define GAL_LIST_MAX_ROWS 32   // 大作品(章节 / 回想列表)需要更长
-#define GAL_TEXT_CAPACITY 1024
-#define GAL_CG_TILES 8
-#define GAL_PAGE_MODAL GAL_PAGE_COUNT   // 弹窗层:不在页面枚举里
+#define GAL_TEXT_LINES_SMALL 3
+#define GAL_TEXT_LINES_LARGE 2
+#define GAL_CHARS_PER_LINE_SMALL 19
+#define GAL_CHARS_PER_LINE_LARGE 15
 
-// 全部逻辑屏(与原型 docs/design/galgame-ui-wireframes/prototype.html 对应)。
+#define GAL_ROWS_MAX 8
+#define GAL_TEXT_CAP 1024
+#define GAL_LABEL_CAP 128
+
 typedef enum {
-    GAL_PAGE_START = 0,     // 启动画面
-    GAL_PAGE_TITLE,         // 标题页
-    GAL_PAGE_GAME,          // 对话页
-    GAL_PAGE_CHOICE,        // 选项分支
-    GAL_PAGE_MENU,          // 游戏内菜单
-    GAL_PAGE_SAVE,          // 存档页
-    GAL_PAGE_LOAD,          // 读档页
-    GAL_PAGE_SETTINGS,      // 设置页
-    GAL_PAGE_HISTORY,       // 历史文本
-    GAL_PAGE_GALLERY,       // 鉴赏室(分类入口)
-    GAL_PAGE_CG_LIST,       // CG 鉴赏(缩略图)
-    GAL_PAGE_RECALL,        // CG 回想(重看已看过的场景)
-    GAL_PAGE_MUSIC,         // 音乐鉴赏
-    GAL_PAGE_CHAPTER,       // 剧情鉴赏(章节 / 路线)
-    GAL_PAGE_TRANSITION,    // 章节过场
-    GAL_PAGE_ENDING,        // 结局
-    GAL_PAGE_ABOUT,         // 关于
-    GAL_PAGE_CG,            // CG 全屏浏览
+    GAL_PAGE_START = 0,
+    GAL_PAGE_TITLE,
+    GAL_PAGE_GAME,
+    GAL_PAGE_CHOICE,
+    GAL_PAGE_LIST,
+    GAL_PAGE_CG_VIEW,
+    GAL_PAGE_OP,
+    GAL_PAGE_ENDING,
+    GAL_PAGE_ABOUT,
+    GAL_PAGE_ERROR,
     GAL_PAGE_COUNT,
 } gal_page_t;
 
-// 叠加在页面上的弹窗(存档覆盖确认 / 无存档空状态)。
-typedef enum {
-    GAL_MODAL_NONE = 0,
-    GAL_MODAL_CONFIRM,
-    GAL_MODAL_EMPTY,
-} gal_modal_t;
-
-// 可复用行列表:每屏一个,行是懒创建的。
-typedef enum {
-    GAL_LIST_START = 0,   // 启动页的“开始游戏”
-    GAL_LIST_TITLE,       // 标题页菜单
-    GAL_LIST_CHOICE,      // 选项分支
-    GAL_LIST_MENU,        // 游戏内菜单
-    GAL_LIST_SAVE,        // 存档槽位
-    GAL_LIST_LOAD,        // 读档槽位
-    GAL_LIST_SETTINGS,    // 设置项
-    GAL_LIST_HISTORY,     // 历史文本
-    GAL_LIST_GALLERY,     // 鉴赏室分类
-    GAL_LIST_RECALL,      // CG 回想
-    GAL_LIST_MUSIC,       // 音乐鉴赏
-    GAL_LIST_CHAPTER,     // 章节 / 路线
-    GAL_LIST_ENDING,      // 结局后续入口
-    GAL_LIST_MODAL,       // 弹窗按钮
-    GAL_LIST_COUNT,
+typedef struct {
+    lv_obj_t *rows[GAL_ROWS_MAX];
+    lv_obj_t *labels[GAL_ROWS_MAX];
+    lv_obj_t *values[GAL_ROWS_MAX];
+    lv_obj_t *cursor;
+    int cap;
+    int row_h;
+    int x, y, w;
+    int window_top;
 } gal_list_t;
 
 typedef struct {
-    lv_obj_t *page;
-    lv_obj_t *box;                          // 可选的外层框(菜单/弹窗)
-    lv_obj_t *title;
-    lv_obj_t *rows[GAL_LIST_MAX_ROWS];
-    lv_obj_t *values[GAL_LIST_MAX_ROWS];
-    bool disabled[GAL_LIST_MAX_ROWS];
-    int count;
-    int selected;
-    int row_h;
-    int top;
-    int inset;                              // 左右留白
-    int width;                              // 容器宽度(行宽 = width - 2*inset)
-    bool wrap;                              // 行文字自动换行(历史条目)
-    const lv_font_t *font;
-} gal_list_ui_t;
+    lv_obj_t *pages[GAL_PAGE_COUNT];
 
-typedef struct {
-    const char *speaker;
-    const char *text;
-} gal_history_row_t;
+    lv_obj_t *brand;
+    lv_obj_t *brand_sub;
+    lv_obj_t *start_hint;
 
-typedef struct {
-    lv_obj_t *bg;             // 全屏渐变背景
+    lv_obj_t *title_art;
+    lv_obj_t *title_header;
+    gal_list_t title_list;
 
-    lv_obj_t *pages[GAL_PAGE_COUNT + 1];   // 各页面根对象(末尾多一个是弹窗层)
+    lv_obj_t *stage;                 // 三条分带的父容器
+    lv_obj_t *stage_strips[3];
+    lv_obj_t *title_strips[3];
+    lv_obj_t *op_img;
+    lv_obj_t *topbar;
+    lv_obj_t *chapter;
+    lv_obj_t *status;
+    lv_obj_t *battery;
+    lv_obj_t *notice;
+    lv_obj_t *panel;
+    lv_obj_t *text;
+    gal_list_t choice_list;
+    lv_obj_t *choice_prompt;
 
-    lv_obj_t *brand_title;    // 启动页/标题页上的作品名
-    lv_obj_t *brand_sub;      // 副标题
+    lv_obj_t *list_header;
+    lv_obj_t *list_footer;
+    gal_list_t list;
 
-    lv_obj_t *scene_img;      // 对话页背景图(可为空)
-    lv_obj_t *body_img;       // 立绘(可为空)
-    lv_obj_t *title_img;      // 标题封面(可为空)
-    lv_obj_t *cg_image;       // CG 全屏图
-    lv_obj_t *tile_img[GAL_CG_TILES];   // 鉴赏室缩略图
-
-    lv_obj_t *panel;          // 对话框面板
-    lv_obj_t *name;           // 说话人名牌(面板上沿外侧)
-    lv_obj_t *text;           // 正文
-    lv_obj_t *chapter;        // 左上角章节
-    lv_obj_t *battery;        // 右上角电量
-    lv_obj_t *notice;         // 顶部提示(存读档等)
-    lv_obj_t *mode_auto;      // “自动”指示(快进不另显示文字)
-
-    lv_obj_t *titles[GAL_PAGE_COUNT];   // 各页页头标题
-    lv_obj_t *choice_box;               // 选项框
-    lv_obj_t *menu_box;                 // 游戏内菜单框
-    lv_obj_t *dim;                      // 菜单/弹窗的背景压暗
-
-    lv_obj_t *save_preview;             // 存档页的槽位预览
-    lv_obj_t *footers[GAL_PAGE_COUNT];  // 各页页脚文字
-    lv_obj_t *chapter_info;             // 章节说明
-    lv_obj_t *action_hint;              // 页面底部的说明文字
-
-    lv_obj_t *transition_eyebrow;       // 过场:CHAPTER 02
-    lv_obj_t *transition_title;
-    lv_obj_t *transition_sub;
-
-    lv_obj_t *ending_eyebrow;           // 结局:TRUE END
-    lv_obj_t *ending_title;
-    lv_obj_t *ending_body;
-
-    lv_obj_t *about_logo;
-    lv_obj_t *about_logo_sub;
-    lv_obj_t *about_view;               // 关于正文的滚动容器
-    lv_obj_t *about_text;
-
-    lv_obj_t *cg_tiles[GAL_CG_TILES];   // 鉴赏室缩略图
-    lv_obj_t *cg_tiles_label[GAL_CG_TILES];
-    lv_obj_t *cg_index;                 // CG 浏览:CG 01 / 08
-    lv_obj_t *cg_name;
+    lv_obj_t *cg_img;
     lv_obj_t *cg_caption;
+    lv_obj_t *ending_title;
+    lv_obj_t *ending_sub;
+    lv_obj_t *about_text;
+    lv_obj_t *error_text;
 
-    lv_obj_t *modal_box;
-    lv_obj_t *modal_title;
-    lv_obj_t *modal_body;
-    lv_obj_t *modal_mark;
+    const lv_font_t *font_small;
+    const lv_font_t *font_large;
 
-    gal_list_ui_t lists[GAL_LIST_COUNT];
+    bool large_font;
+    uint8_t panel_opa;
 
-    const lv_font_t *font_small;   // 16px 子集
-    const lv_font_t *font_large;   // 20px 子集
-
-    lv_timer_t *typewriter_timer;
-    char typing_target[GAL_TEXT_CAPACITY];
-    char typing_shown[GAL_TEXT_CAPACITY];
-    uint32_t typing_index;
+    char typing_target[GAL_TEXT_CAP];
     uint32_t typing_total;
+    uint32_t typing_shown;
     uint32_t typing_step_ms;
+    uint32_t typing_accum_ms;
     bool typing_active;
+    const void *last_stage;
+    uint32_t last_stage_generation;
+    bool stage_bound;
 } gal_ui_t;
 
-// 建界面(需持有 LVGL 锁)。
-bool gal_ui_create(gal_ui_t *ui, const lv_font_t *font_small, const lv_font_t *font_large);
-
+bool gal_ui_create(gal_ui_t *ui, const lv_font_t *small, const lv_font_t *large);
 void gal_ui_show_page(gal_ui_t *ui, gal_page_t page);
+void gal_ui_set_brand(gal_ui_t *ui, const char *title, const char *sub);
+void gal_ui_set_start_hint(gal_ui_t *ui, const char *hint);
 
-// 启动页/标题页上的作品名与副标题。
-void gal_ui_set_brand(gal_ui_t *ui, const char *title, const char *subtitle);
-
-// 正文页与选项页。
-void gal_ui_set_text(gal_ui_t *ui, const char *speaker, const char *page_text,
-                     uint32_t ms_per_char, const void *image, const void *body);
-void gal_ui_show_full_text(gal_ui_t *ui);
-bool gal_ui_typing(const gal_ui_t *ui);
-void gal_ui_set_choice(gal_ui_t *ui, const char *prompt, const gal_option_t *options,
-                       int count, int selected);
-
-// 自动阅读指示(快进只在视觉上变化,不显示文字)。
-void gal_ui_set_mode(gal_ui_t *ui, bool auto_play);
-
-// 状态栏与提示。
-void gal_ui_set_chapter(gal_ui_t *ui, const char *text);
+struct gal_media_stage_s;
+void gal_ui_set_stage(gal_ui_t *ui, const struct gal_media_stage_s *stage, const char *chapter);
+void gal_ui_set_status(gal_ui_t *ui, const char *status);
 void gal_ui_set_battery(gal_ui_t *ui, int percent);
-void gal_ui_set_notice(gal_ui_t *ui, const char *text);   // NULL/空串 = 清除
+void gal_ui_set_notice(gal_ui_t *ui, const char *notice);
 
-// 文字大小与对话框透明度。
-void gal_ui_set_font_size(gal_ui_t *ui, bool large);
+void gal_ui_set_text(gal_ui_t *ui, const char *page_text, uint32_t ms_per_char);
+void gal_ui_reveal_all(gal_ui_t *ui);
+bool gal_ui_typing(const gal_ui_t *ui);
+bool gal_ui_typing_tick(gal_ui_t *ui, uint32_t elapsed_ms);
+int gal_ui_text_lines(const gal_ui_t *ui);
+int gal_ui_chars_per_line(const gal_ui_t *ui);
+
+void gal_ui_set_title_rows(gal_ui_t *ui, const char *header, const char *const *labels,
+                           int count, int sel);
+void gal_ui_set_choice(gal_ui_t *ui, const char *prompt, const char *const *labels,
+                       int count, int sel);
+void gal_ui_set_list(gal_ui_t *ui, const char *header, const char *footer,
+                     const char *const *labels, const char *const *values, int count, int sel);
+int gal_ui_list_window_top(const gal_ui_t *ui, int count, int sel);
+void gal_ui_set_list_window(gal_ui_t *ui, const char *header, const char *footer,
+                            const char *const *labels, const char *const *values,
+                            int count, int sel, int first);
+void gal_ui_set_list_row_enabled(gal_ui_t *ui, int row, bool enabled);
+void gal_ui_set_list_footer(gal_ui_t *ui, const char *text);
+
+void gal_ui_set_cg(gal_ui_t *ui, const lv_image_dsc_t *dsc, const char *caption);
+void gal_ui_set_title_stage(gal_ui_t *ui, const struct gal_media_stage_s *stage);
+void gal_ui_set_op(gal_ui_t *ui, const lv_image_dsc_t *dsc);
+void gal_ui_set_ending(gal_ui_t *ui, const char *title, const char *sub);
+void gal_ui_set_about(gal_ui_t *ui, const char *text);
+void gal_ui_set_error(gal_ui_t *ui, const char *text);
+void gal_ui_set_title_art(gal_ui_t *ui, const lv_image_dsc_t *dsc);
+
+void gal_ui_set_font_tier(gal_ui_t *ui, bool large);
 void gal_ui_set_panel_transparency(gal_ui_t *ui, uint8_t percent);
-
-// 行列表(标题菜单、选项、槽位、设置、历史、章节、结局入口)。
-void gal_ui_set_rows(gal_ui_t *ui, gal_list_t list, const char *const *labels,
-                     const char *const *values, int count, int selected);
-void gal_ui_set_row_value(gal_ui_t *ui, gal_list_t list, int row, const char *value);
-void gal_ui_select_row(gal_ui_t *ui, gal_list_t list, int selected);
-void gal_ui_set_row_enabled(gal_ui_t *ui, gal_list_t list, int row, bool enabled);
-void gal_ui_set_page_title(gal_ui_t *ui, gal_page_t page, const char *title);
-
-// 存档页与章节页的说明文字。
-void gal_ui_set_save_preview(gal_ui_t *ui, const char *text);
-void gal_ui_set_footer(gal_ui_t *ui, gal_page_t page, const char *text);
-void gal_ui_set_chapter_info(gal_ui_t *ui, const char *text);
-void gal_ui_set_action_hint(gal_ui_t *ui, const char *text);
-
-// 鉴赏室与 CG 浏览。
-void gal_ui_set_gallery(gal_ui_t *ui, const gal_cg_t *items, int count, int selected);
-void gal_ui_set_cg(gal_ui_t *ui, const char *index_text, const char *name,
-                   const char *caption, const void *image);
-
-// 标题页封面(NULL = 只显示程序绘制的渐变)。
-void gal_ui_set_title_image(gal_ui_t *ui, const void *image);
-
-// 章节过场与结局。
-void gal_ui_set_transition(gal_ui_t *ui, const char *eyebrow, const char *title,
-                           const char *subtitle);
-void gal_ui_set_ending(gal_ui_t *ui, const char *eyebrow, const char *title, const char *body);
-
-// 关于页。
-void gal_ui_set_about(gal_ui_t *ui, const char *logo, const char *logo_sub, const char *text);
-void gal_ui_scroll(gal_ui_t *ui, gal_page_t page, int dy);
-
-// 弹窗(叠加在存档 / 读档页上)。
-void gal_ui_show_modal(gal_ui_t *ui, gal_modal_t kind, const char *title, const char *body,
-                       const char *const *actions, int count, int selected);
-void gal_ui_hide_modal(gal_ui_t *ui);

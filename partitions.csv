@@ -1,4 +1,6 @@
-# Name,   Type, SubType, Offset,   Size,     Flags
-nvs,      data, nvs,     0x9000,   0x6000,
-phy_init, data, phy,     0xf000,   0x1000,
-factory,  app,  factory, 0x10000,  0x7f0000,
+# Name, Type, SubType, Offset, Size, Flags
+nvs, data, nvs, 0x9000, 0x6000,
+phy_init, data, phy, 0xf000, 0x1000,
+# Lossless font RLE and -Os recover space without removing any glyph/content.
+factory, app, factory, 0x10000, 0x17a000,
+assets, data, 0x40, 0x18a000, 0x676000,

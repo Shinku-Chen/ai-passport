@@ -60,7 +60,6 @@ static uint32_t utf8_next(const char *s, size_t len, size_t *pos)
         cp = lead & 0x07u;
         step = 4;
     } else if (lead >= 0x80u) {
-        step = 1;   // 非法首字节：按单字节跳过，保证不会死循环
         *pos = i + 1;
         return 0xFFFDu;
     }
@@ -79,8 +78,8 @@ static uint32_t utf8_next(const char *s, size_t len, size_t *pos)
     return cp;
 }
 
-int gal_text_pages(const char *utf8, int units_per_line, int lines_per_page,
-                   uint32_t *offsets, int max_offsets)
+int gal_text_pages(const char *utf8, int units_per_line, int lines_per_page, uint32_t *offsets,
+                   uint32_t *ends, int max_offsets)
 {
     if (!utf8) utf8 = "";
     if (units_per_line < 2) units_per_line = 2;
@@ -91,7 +90,7 @@ int gal_text_pages(const char *utf8, int units_per_line, int lines_per_page,
     if (offsets && max_offsets > 0) offsets[0] = 0;
 
     int line_units = 0;
-    int line_index = 0;   // 当前是第几行(从 0 起)
+    int line_index = 0;
     size_t pos = 0;
 
     while (pos < len) {
@@ -102,39 +101,127 @@ int gal_text_pages(const char *utf8, int units_per_line, int lines_per_page,
             line_index++;
             if (line_index >= lines_per_page) {
                 line_index = 0;
+                if (ends && pages - 1 < max_offsets) ends[pages - 1] = (uint32_t)before;
                 pages++;
+                if (pages > GAL_TEXT_MAX_PAGES) return GAL_TEXT_MAX_PAGES;
                 if (offsets && pages - 1 < max_offsets) offsets[pages - 1] = (uint32_t)pos;
             }
             continue;
         }
         const int units = codepoint_half_width(cp) ? 1 : 2;
         if (line_units + units > units_per_line && line_units > 0) {
-            if (no_line_start(cp)) {
-                // 禁则标点：挂在本行行尾（允许轻微超宽），再换行。
+            const bool hang = no_line_start(cp);
+            if (!hang) {
+                line_units = units;
+            } else {
                 line_units = 0;
-                line_index++;
-                if (line_index >= lines_per_page) {
-                    line_index = 0;
-                    pages++;
-                    if (offsets && pages - 1 < max_offsets) offsets[pages - 1] = (uint32_t)pos;
-                }
-                continue;
             }
-            line_units = units;
             line_index++;
             if (line_index >= lines_per_page) {
                 line_index = 0;
+                if (ends && pages - 1 < max_offsets) {
+                    ends[pages - 1] = (uint32_t)(hang ? pos : before);
+                }
                 pages++;
-                if (offsets && pages - 1 < max_offsets) offsets[pages - 1] = (uint32_t)before;
+                if (pages > GAL_TEXT_MAX_PAGES) return GAL_TEXT_MAX_PAGES;
+                if (offsets && pages - 1 < max_offsets) {
+                    offsets[pages - 1] = (uint32_t)(hang ? pos : before);
+                }
             }
             continue;
         }
         line_units += units;
     }
 
-    if (offsets && max_offsets > 0) {
-        const int last = pages < max_offsets ? pages : max_offsets - 1;
-        offsets[last] = (uint32_t)len;
-    }
+    if (ends && pages - 1 < max_offsets) ends[pages - 1] = (uint32_t)len;
+    if (offsets && pages < max_offsets) offsets[pages] = (uint32_t)len;
     return pages;
+}
+
+int gal_text_wrap_page(const char *utf8, uint32_t start, uint32_t end, int units_per_line,
+                       int lines_per_page, char *out, size_t cap)
+{
+    if (!utf8 || !out || cap == 0) return 0;
+    const size_t len = strlen(utf8);
+    if (start > len) start = (uint32_t)len;
+    if (end > len) end = (uint32_t)len;
+    if (end < start) end = start;
+
+    size_t o = 0;
+    int line_units = 0;
+    int lines = 1;
+    size_t pos = start;
+    while (pos < end && o + 1 < cap) {
+        const size_t before = pos;
+        const uint32_t cp = utf8_next(utf8, end, &pos);
+        if (cp == '\n') {
+            if (o + 1 >= cap) break;
+            out[o++] = '\n';
+            line_units = 0;
+            lines++;
+            if (lines > lines_per_page) break;
+            continue;
+        }
+        const int units = codepoint_half_width(cp) ? 1 : 2;
+        if (line_units + units > units_per_line && line_units > 0) {
+            const bool hang = no_line_start(cp);
+            if (hang) {
+                // 标点挂在本行行尾，然后换行。
+                const size_t n = pos - before;
+                if (o + n + 2 >= cap) break;
+                memcpy(out + o, utf8 + before, n);
+                o += n;
+                out[o++] = '\n';
+                lines++;
+                if (lines > lines_per_page) {
+                    o--;
+                    break;
+                }
+                line_units = 0;
+                continue;
+            }
+            if (o + 2 >= cap) break;
+            out[o++] = '\n';
+            lines++;
+            if (lines > lines_per_page) {
+                o--;
+                break;
+            }
+            line_units = units;
+        } else {
+            line_units += units;
+        }
+        const size_t n = pos - before;
+        if (o + n + 1 >= cap) break;
+        memcpy(out + o, utf8 + before, n);
+        o += n;
+    }
+    out[o] = 0;
+    return (int)o;
+}
+
+bool gal_text_unresolved(const char *utf8)
+{
+    if (!utf8) return false;
+    if (strstr(utf8, "ダミー")) return true;
+    for (const char *p = utf8; *p; p++) {
+        if (*p != '$') continue;
+        int digits = 0;
+        while (p[1 + digits] >= '0' && p[1 + digits] <= '9') digits++;
+        if (digits == 6 && !(p[1 + digits] >= '0' && p[1 + digits] <= '9')) return true;
+    }
+    return false;
+}
+
+int gal_text_count(const char *utf8)
+{
+    if (!utf8) return 0;
+    const size_t len = strlen(utf8);
+    int n = 0;
+    size_t pos = 0;
+    while (pos < len) {
+        uint32_t cp = utf8_next(utf8, len, &pos);
+        if (cp != '\n') n++;
+    }
+    return n;
 }

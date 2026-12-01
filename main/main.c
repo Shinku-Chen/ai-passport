@@ -1,4 +1,4 @@
-// main/main.c —— GalGame 框架骨架:开机直接进启动页(竖屏 240x320)。
+// main/main.c —— 《魔法使之夜》移植:开机直接进启动页(横屏 320x240)。
 //
 // 按键语义(框架规范):
 //   启动页    短按确定进入标题页
@@ -16,6 +16,8 @@
 #include "bsp_i2c.h"
 #include "bsp_pins.h"
 #include "gal_app.h"
+#include "gal_input.h"
+#include "gal_metrics.h"
 #include "gal_music.h"
 #include "key_guard.h"
 
@@ -42,7 +44,9 @@ static const char *TAG = "main";
 
 static gal_app_t s_app;
 
-static QueueHandle_t s_input_queue;
+static gal_input_queue_t s_input;
+static uint32_t s_lock_fail;
+static uint32_t s_drops_seen;
 static TaskHandle_t s_input_task;
 static volatile bool s_input_ready;
 static uint8_t s_backlight = BACKLIGHT_FULL;
@@ -70,9 +74,11 @@ static void on_key(bsp_btn_t btn, bsp_btn_ev_t ev, void *user)
         }
         return;
     }
-    if (!s_input_ready || !s_input_queue) return;
-    const gal_key_t key = { .btn = (uint8_t)btn, .ev = (uint8_t)ev };
-    (void)xQueueSend(s_input_queue, &key, 0);
+    if (!s_input_ready) return;
+    const gal_key_t key = { .btn = (uint8_t)btn, .ev = (uint8_t)ev,
+                            .ms = (uint32_t)(esp_timer_get_time() / 1000) };
+    // 回调只入队；队列自带短自旋锁（复制/溢出/计数原子），不阻塞、不碰 GUI。
+    (void)gal_input_push(&s_input, &key);
 }
 
 // deep sleep:先摘掉会漏电的外设,再把唤醒脚交回数字输入,最后停屏入睡。
@@ -94,8 +100,6 @@ static void enter_sleep(void)
 
     // 睡前把自动进度落盘(平时是 2 秒节流写)。
     gal_app_flush(&s_app);
-    // 正在放的音乐先停掉,等播放任务停写 I2S 再让 codec 休眠。
-    gal_music_stop();
     vTaskDelay(pdMS_TO_TICKS(200));
 
     // CW2017 与 ES8311 共用 I2C:先让电量计收尾,再停 codec 与 I2S。
@@ -126,23 +130,45 @@ static void enter_sleep(void)
     esp_restart();
 }
 
+static bool sink_lock(void *ctx) { (void)ctx; return bsp_lvgl_lock(200); }
+static void sink_unlock(void *ctx) { (void)ctx; bsp_lvgl_unlock(); }
+static void sink_key(void *ctx, const gal_key_t *k)
+{
+    (void)ctx;
+    set_backlight(BACKLIGHT_FULL);
+    gal_app_key(&s_app, k);
+}
+static void sink_tick(void *ctx, uint32_t elapsed_ms) { (void)ctx; gal_app_tick(&s_app, elapsed_ms); }
+static void sink_force_stop(void *ctx)
+{
+    (void)ctx;
+    gal_app_force_stop_latches(&s_app);
+    gal_metrics_note_fault("input queue overflow: latches reset");
+}
+static void sink_metrics(void *ctx) { (void)ctx; gal_metrics_gui_update(); }
+
+static const gal_input_sink_t s_sink = {
+    .lock = sink_lock,
+    .unlock = sink_unlock,
+    .key = sink_key,
+    .tick = sink_tick,
+    .force_stop = sink_force_stop,
+    .metrics = sink_metrics,
+};
+
 static void input_task(void *arg)
 {
     (void)arg;
-    gal_key_t key;
     int64_t last_us = esp_timer_get_time();
 
     for (;;) {
-        const bool got = xQueueReceive(s_input_queue, &key, pdMS_TO_TICKS(INPUT_TICK_MS)) == pdTRUE;
+        (void)ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(INPUT_TICK_MS));
         const int64_t now_us = esp_timer_get_time();
         const uint32_t elapsed_ms = (uint32_t)((now_us - last_us) / 1000);
         last_us = now_us;
 
-        if (got) {
-            set_backlight(BACKLIGHT_FULL);
-            gal_app_key(&s_app, &key);
-        }
-        gal_app_tick(&s_app, elapsed_ms);
+        // 生产消费调度：先锁再出队，排空或延后 tick；见 gal_input_pump。
+        (void)gal_input_pump(&s_input, &s_sink, NULL, elapsed_ms, &s_drops_seen);
 
         const uint32_t idle = gal_app_idle_ms(&s_app);
         if (idle >= GAL_SLEEP_MS) {
@@ -157,7 +183,7 @@ static void input_task(void *arg)
 
 void app_main(void)
 {
-    ESP_LOGI(TAG, "AI Passport GalGame 框架骨架启动");
+    ESP_LOGI(TAG, "AI Passport 魔法使之夜启动");
 
     // deep sleep 唤醒会重启整个应用,把原因打出来便于确认“按键真能唤醒”。
     const esp_sleep_wakeup_cause_t wakeup = esp_sleep_get_wakeup_cause();
@@ -189,20 +215,34 @@ void app_main(void)
     }
     bsp_display_backlight(BACKLIGHT_FULL);
 
-    if (!gal_app_init(&s_app)) {
+    // 横屏 320x240：剧情 16:9 全宽 320x180 + 60px 文本面板。
+    if (bsp_lvgl_lock(-1)) {
+        const esp_err_t rot = bsp_lvgl_set_landscape(true);
+        if (rot != ESP_OK) ESP_LOGE(TAG, "横屏切换失败: %s", esp_err_to_name(rot));
+        bsp_lvgl_unlock();
+    }
+
+    bool app_ok = false;
+    if (bsp_lvgl_lock(-1)) {
+        app_ok = gal_app_init(&s_app);
+        bsp_lvgl_unlock();
+    }
+    if (!app_ok) {
         ESP_LOGE(TAG, "框架界面初始化失败");
         return;
     }
-
-    s_input_queue = xQueueCreate(INPUT_QUEUE_DEPTH, sizeof(gal_key_t));
-    if (!s_input_queue) {
-        ESP_LOGE(TAG, "输入队列创建失败");
-        return;
+    if (s_app.page == GAL_PAGE_ERROR) {
+        // 只到错误页：框架可用，但内容包没挂载（hw 值必须按“未挂载”解读）。
+        ESP_LOGE(TAG, "内容包未挂载:仅错误页与按键可用(%s)", s_app.error_text);
+    } else {
+        ESP_LOGI(TAG, "内容包已挂载:%u 节点, %u 帧, 媒体 %u B",
+                 (unsigned)s_app.pack.t.node_count, (unsigned)s_app.pack.t.frame_count,
+                 (unsigned)s_app.pack.media_bytes);
     }
-    if (xTaskCreate(input_task, "gal_input", 4096, NULL, 5, &s_input_task) != pdPASS) {
+
+    gal_input_init(&s_input);
+    if (xTaskCreate(input_task, "gal_input", 6144, NULL, 5, &s_input_task) != pdPASS) {
         ESP_LOGE(TAG, "输入任务创建失败");
-        vQueueDelete(s_input_queue);
-        s_input_queue = NULL;
         return;
     }
     if (bsp_button_init(on_key, NULL) != ESP_OK) {
@@ -219,11 +259,18 @@ void app_main(void)
         }
     }
     s_input_ready = true;
+    gal_metrics_init(s_input_task, gal_music_task_handle());
+    if (bsp_lvgl_lock(200)) {
+        gal_metrics_gui_update();
+        gal_metrics_note_phase("tasks-up");
+        bsp_lvgl_unlock();
+    }
 
     ESP_LOGI(TAG, "空闲堆 %u 字节,最大连续块 %u 字节", (unsigned)esp_get_free_heap_size(),
              (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT | MALLOC_CAP_INTERNAL));
-    ESP_LOGI(TAG, "就绪:框架骨架;短按任意键=下一句,长按确定=游戏内菜单,"
+    ESP_LOGI(TAG, "就绪:%s;短按任意键=下一句,长按确定=游戏内菜单,"
                   "长按上=快进,长按下=自动阅读;空闲 %us 调暗,%us 熄屏,%us 休眠",
+             s_app.page == GAL_PAGE_ERROR ? "错误页(内容包未挂载)" : "游戏包已挂载",
              (unsigned)(GAL_DIM_MS / 1000), (unsigned)(GAL_SCREEN_OFF_MS / 1000),
              (unsigned)(GAL_SLEEP_MS / 1000));
 }
