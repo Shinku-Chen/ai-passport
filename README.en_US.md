@@ -1,185 +1,58 @@
-<p align="right">
-  <a href="README.md">简体中文</a> · <strong>English</strong>
-</p>
+[简体中文](README.md)
 
-# FoloToy AI Passport — Shinku-Chen's fork
+# Re:LieF ~DeaR YoU~ · AI Passport
 
-This repository is a personal fork of [`FoloToy/ai-passport`](https://github.com/FoloToy/ai-passport).
-Upstream is the development baseline for [FoloToy AI Passport](https://ai-passport.folotoy.cn):
-an **ESP32-C3** wearable with a **240×320** colour display, **three keys**,
-**8 MB of flash and no PSRAM**.
+A non-commercial offline visual-novel reader for AI Passport, built from the REDMI Watch 5 port by xuanyide01 at commit 503c43c7e3a16dc60640fd6c9a097c6ff3965600.
 
-The fork hosts several independent applications; each lives on its own `feature/*` branch
-and publishes firmware through this repository's
-[Releases](https://github.com/Shinku-Chen/ai-passport/releases). Every branch README
-describes only its own project — this file is the overview. Board facts, the BSP and the
-development workflow come from upstream: see [`docs/README.md`](docs/README.md),
-[`AGENTS.md`](AGENTS.md) and [`docs/contribution/`](docs/contribution/).
+## What this release contains
 
----
+- Complete 115-node story, 24,880 frames (24,879 text frames plus one OP marker), eight choice nodes, four character routes and four endings, plus five extra episodes.
+- 101 chapter records (91 story chapters and 10 memory entries), 149 all-age CG groups and 165 R18 CG groups.
+- A single 16 px Chinese font and the r14 image tier. This build intentionally has no OP video and no music.
+- Save and load, history, chapter preview, CG gallery and settings.
 
-## 1. Visual-novel readers — v1.0.0 batch (12 titles)
+## Age settings and known limitation
 
-Script, sprites, backgrounds, CGs and the CJK font subset are packed into the application
-partition, so a plain clone builds a complete, playable firmware with no SD card and no
-network access.
+- All-age mode is the default. R18 mode is available only after an explicit toggle in Settings.
+- During normal story playback, all-age mode skips adult scenes and still reaches the same endings. R18 CG and H-recall menu entries are hidden outside R18 mode.
+- Known limitation: the all-age chapter-preview list still lists five main-story adult chapters and can open them directly. This release does not claim to block all adult content. Do not open those chapter entries if you want an all-age-only experience.
 
-| Title | Branch | Release | Orientation | Flash usage |
-|---|---|---|---|---|
-| anemoi | [`feature/port-anemoi-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-anemoi-landscape) | `v1.0.0-anemoi` | Landscape | 99.01% |
-| Steins;Gate | [`feature/port-steins-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-steins-landscape) | `v1.0.0-steins` | Landscape | 97.35% |
-| Steins;Gate 0 | [`feature/port-steins0-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-steins0-landscape) | `v1.0.0-steins0` | Landscape | 95.47% |
-| CLANNAD | [`feature/port-clannad-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-clannad-landscape) | `v1.0.0-clannad` | Landscape | 97.92% |
-| Summer Pockets RB | [`feature/port-summer-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-summer-landscape) | `v1.0.0-summer` | Landscape | 91.86% |
-| Mahou Shoujo no Majo Saiban | [`feature/port-manosaba-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-manosaba-landscape) | `v1.0.0-manosaba` | Landscape | 94.77% |
-| PARQUET | [`feature/port-parquet-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-parquet-landscape) | `v1.0.0-parquet` | Landscape | 86.29% |
-| NianNiang Love Story | [`feature/port-nianniang-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-nianniang-landscape) | `v1.0.0-nianniang` | **Portrait** | 21.01% |
-| Galgame Master | [`feature/port-galgod-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-galgod-landscape) | `v1.0.0-galgod` | Landscape | 39.48% |
-| eden* | [`feature/port-eden-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-eden-landscape) | `v1.0.0-eden` | Landscape | 93.54% |
-| Stella of the End | [`feature/port-stella-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-stella-landscape) | `v1.0.0-stella` | Landscape | 99.20% |
-| Paper no Mahou Tsukai | [`feature/port-paper-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-paper-landscape) | `v1.0.0-paper` | Landscape | 75.56% |
+## Controls
 
-**Shared features**: typewriter with adjustable speed/font size · auto-advance ·
-fast-forward (instant text, no inter-line pause) · save/load slots plus an auto slot ·
-history · chapter jump · CG gallery · choices · idle policy (dim 60–90 s, backlight off
-300 s, deep sleep 1800 s; never sleeps while auto/fast-forward runs).
+- On the title page, use Up and Down to move and OK to confirm.
+- In the reader, tap Up, Down or OK to advance. Hold Up to fast-forward and release to stop. Hold Down to toggle auto-read. Hold OK for the in-game menu.
+- At a choice, use Up and Down to move and OK to confirm.
+- The in-game menu provides save, load, history, settings and return to title.
+- In the gallery, use Up and Down to move. Short OK opens a CG, chapter or memory. Long OK returns.
 
-**Orientation**: only `nianniang` renders in portrait 240×320; the other eleven are
-landscape 320×240. The `-landscape` branch suffix is historical naming only.
+## Build
 
-**Flash budget**: `anemoi` (82,224 B free) and `stella` (66,992 B free) are close to the
-partition limit, `clannad` has 173,056 B free — check the budget before touching them.
+Requirements: ESP-IDF 5.5.3 and the 8 MiB AI Passport target. The content pack is not part of this repository.
 
----
+Set RELIEF_CONTENT_DIR to a directory containing the authorized pack files:
 
-## 2. Earlier visual-novel ports (9)
+- relief_script.bin: SHA-256 69844b5fe479a2223920d901e89b327d0d456733198979fd6b69fce779f6b142
+- relief_images.bin: SHA-256 ea10b4883a38f17639b0ecdacef5da32dbe60779b14a8a8934bfded0087e97c3
 
-- **Asunabi** — [`feature/asunabi-galgame`](https://github.com/Shinku-Chen/ai-passport/tree/feature/asunabi-galgame), `v0.1.0-asunabi`
-  Portrait; 30 chapters, 4,649 lines (~94k characters), single ending. Six manual save
-  slots, chapter jump, text-speed and font-size settings. Ported from a Mi Band quick app;
-  assets ship with the branch and credit the upstream project.
-- **ATRI -My Dear Moments-** — [`feature/atri-reader`](https://github.com/Shinku-Chen/ai-passport/tree/feature/atri-reader), `v1.0.2-atri-reader`
-  Portrait; 34 chapters, 1,069 scenes, 12,188 lines, three endings. Script, backgrounds,
-  full-body sprites and the CJK font subset live in one merged image, fully offline.
-  Its interaction patterns were reused by most later readers.
-- **DRACU-RIOT!** — [`feature/dracu-riot`](https://github.com/Shinku-Chen/ai-passport/tree/feature/dracu-riot), `v0.1.0-dracu-riot`
-  Portrait; five heroine routes with after-stories and endings, 62 chapter nodes,
-  244 event CGs, 85 backgrounds. Ported from a Mi Band fan port; assets belong upstream.
-- **limelight lemonade jam** — [`feature/curious-babbage`](https://github.com/Shinku-Chen/ai-passport/tree/feature/curious-babbage), `v0.1.0-limelight`
-  Portrait; 230 chapter points, 68,229 lines, 991 images, 8 choices; two content packs
-  (4.49 + 1.81 MiB) and 3,449 glyph codepoints. Upstream declares no license; personal,
-  non-commercial use only.
-- **Sanoba Witch** — [`feature/sanoba-witch`](https://github.com/Shinku-Chen/ai-passport/tree/feature/sanoba-witch), `v0.1.0-sanoba-witch`
-  Portrait; 101 chapters, 53,190 lines (~1.1M characters), five heroine routes and five
-  endings.
-- **Saya no Uta** — [`feature/saya-no-uta`](https://github.com/Shinku-Chen/ai-passport/tree/feature/saya-no-uta), `v0.1.1-saya-no-uta`
-  Landscape; 44 chapters, 3,828 lines, three endings; community port with Chinese text.
-- **Senren \* Banka** — [`feature/senren-banka`](https://github.com/Shinku-Chen/ai-passport/tree/feature/senren-banka), `v0.1.0-senren-banka`
-  Portrait; 92 backgrounds, 123 sprites and 570 event CGs — the whole story lives in the
-  firmware.
-- **Hoshizora Tetsudou to Shiro no Tabi** — [`feature/starry-sky-railroad`](https://github.com/Shinku-Chen/ai-passport/tree/feature/starry-sky-railroad), `v0.1.0-starry-sky-railroad`
-  Portrait; 39 chapters, 1,260 scenes, 13,787 lines, one choice and a single ending;
-  shipped together with its Chinese fan translation.
-- **TSXX RE-BOOT** — [`feature/tsxx-reboot`](https://github.com/Shinku-Chen/ai-passport/tree/feature/tsxx-reboot), `v0.1.0-tsxx-reboot`
-  Portrait; 45 chapters, 61,436 pages, 61,289 lines (~1.16M characters), 13 choices and
-  15 endings; 6.26 MiB content pack with 3,417 codepoints.
+Then build and merge the image:
 
----
+    export RELIEF_CONTENT_DIR=/path/to/authorized/relief-pack
+    ./tools/validate.sh --firmware
 
-## 3. Audio and connectivity
+CMake checks both hashes before compiling. On Windows, an activated ESP-IDF PowerShell can run the equivalent idf.py build, idf.py merge-bin and python tools/verify_firmware.py steps; ESP-IDF 5.5.3 does not support its bash wrapper under Git Bash.
 
-- **Voice Keychain** — [`feature/voice-keychain`](https://github.com/Shinku-Chen/ai-passport/tree/feature/voice-keychain), `v1.15-voice-keychain`
-  A pocket sound-effect player: boots straight into a character list with dozens of packs
-  and hundreds of Chinese voice clips (jojo, meme cat, Liu Huaqiang, Haji Mi, Nailong…).
-  **UP/DOWN** move, **OK** plays, **long OK** opens settings (volume, battery).
-  The firmware is self-contained: the `voicefs` data partition (`0x210000`) is merged into
-  the image, so a single flash from `0x0` is enough. Standalone, offline.
-- **Pocket Intercom** — [`feature/openclaw-intercom`](https://github.com/Shinku-Chen/ai-passport/tree/feature/openclaw-intercom), `v1.14-intercom`
-  Hold **OK** to talk (LED red → green); a companion Android app relays the speech to an AI
-  assistant on your LAN and shows the answer on the device and the phone. The device itself
-  has no Wi-Fi client, no HTTP and stores no keys; audio goes over BLE as Opus (~3 KB/s).
-  Backend can be OpenClaw or any OpenAI-compatible endpoint.
-  **Requires the Android app plus a reachable LAN backend.**
-- **DLNA Audio Receiver** — [`feature/dlna-receiver`](https://github.com/Shinku-Chen/ai-passport/tree/feature/dlna-receiver)
-  Turns the device into a DLNA renderer on the local network, fed by a phone or desktop.
-  **Requires a LAN and a casting source.**
-- **DLNA Player** — [`feature/netease-dlna-player`](https://github.com/Shinku-Chen/ai-passport/tree/feature/netease-dlna-player)
-  DLNA casting playback: boots straight into the player, MP3 decoded on-device. Works with
-  NetEase Cloud Music and other casting sources.
+## Verification
 
----
+- The installed r14 app was verified on one AI Passport device as an app-only write at 0x10000. App SHA-256: 2ea15fc4615a306c0cf1c1beb92600d5a6dd414b4d2f1907924f9a044a6af417.
+- Device checks covered the title, Chinese text, paging, the first choice, save/load and CG gallery navigation. Four full routes and all endings were tested with the production pack and VM on the host, not played to completion on the device.
+- The release merged image is 8,106,016 bytes, SHA-256 1d6294e4f473708085611e9c6ee356412ccf0b64fbf906f584e39e32304e4f9a. Its app segment is the verified r14 app; its bootloader and partition table were not written during the app-only device test.
+- Flashing the merged image at 0x0 writes 0xFF over the NVS and PHY regions and can erase existing saves and settings. The app-only update at 0x10000 preserves them.
+- The in-app version label still reads 0.1.0-relief-r9-full-t5g; it is a cosmetic label from the r14 build.
 
-## 4. Small games and utilities
+## Source and rights
 
-- **Connect Four** — [`feature/connect-four`](https://github.com/Shinku-Chen/ai-passport/tree/feature/connect-four), `v1.7.0-connect-four`
-  Landscape 10×7 board. **UP/DOWN** pick a column, **OK** drops, **long OK** returns to
-  settings; three AI levels or two-player pass-and-play, plus two-device BLE play.
-  Standalone, offline.
-- **What to Eat Today** — [`feature/cheerful-goodall`](https://github.com/Shinku-Chen/ai-passport/tree/feature/cheerful-goodall)
-  A button-driven food roulette: hold a key to cycle recommendations, release to land on
-  one; boots straight into the app. **Long OK** switches the render path. Standalone.
-- **Tuner** — [`feature/tuner`](https://github.com/Shinku-Chen/ai-passport/tree/feature/tuner)
-  Twelve-tone equal-temperament tuner using the onboard microphone; AUTO and MANUAL modes,
-  **long OK** opens a debug page with gain adjustment. Standalone.
-- **Shengzi Cards** — [`feature/shengzi-cards`](https://github.com/Shinku-Chen/ai-passport/tree/feature/shengzi-cards), `v1.0.0`
-  Flash-card drill for Chinese characters with BROWSE / TEST / SPELL modes and NVS-backed
-  progress. Standalone.
+The reader source in this repository is covered by the AI Passport MIT license. The Re:LieF script, images, characters and music are rights of RASK / HIKARI FIELD. The upstream conversion repository has no license file.
 
----
+The official RASK / HIKARI FIELD derivative-works statement prohibits distributing or using images and video extracted from the game files, and prohibits quoting, copying or using the script; it allows non-commercial gameplay screenshots and official-site images and encourages non-profit fan works. The content pack and the full firmware are therefore not authorized for redistribution without explicit permission from the rights holders. This branch does not contain the content pack.
 
-## 5. Framework and experience docs
-
-- **`feature/galgame-framework`** — shared capabilities and pitfalls of the twelve ports:
-  [`docs/reference/shinku-chen/galgame-port/`](https://github.com/Shinku-Chen/ai-passport/tree/feature/galgame-framework/docs/reference/shinku-chen/galgame-port)
-  (English + Chinese): requirements, capabilities, twelve "symptom → root cause → fix"
-  entries, an acceptance checklist and the branch table.
-- **`docs/*` branches** — topic notes (deep sleep and wake, display refresh, CJK font
-  subsets, packing budgets, three-key event semantics, linear page tables, compositing
-  trade-offs). Bodies live in `docs/reference/shinku-chen/` as `.md` + `.zh_CN.md` pairs.
-
----
-
-## Three-key controls (readers)
-
-| Key | Reader / main screen | List / choice screen |
-|---|---|---|
-| **OK short** | Advance to the next line, or confirm | Confirm |
-| **OK long** | Open the menu | Go back |
-| **UP short** | Advance / move up | Move up |
-| **UP long** | Fast-forward (stop on release) | — |
-| **DOWN short** | Text history / move down | Move down |
-| **DOWN long** | Toggle auto-advance | — |
-
-> Per-app key maps live in each branch README (e.g. Connect Four uses UP/DOWN to pick a
-> column; Voice Keychain uses OK to play).
-
----
-
-## Build and flash
-
-```bash
-idf.py -B build-release build
-idf.py -B build-release merge-bin -o <absolute>/FoloToy-AI-Passport-full.bin
-esptool --chip esp32c3 -p <PORT> -b 460800 write_flash 0x0 FoloToy-AI-Passport-full.bin
-```
-
-- The merged image flashes from `0x0` in one go; the version lives in `esp_app_desc` and the
-  boot log shows `App version: 1.0.0`.
-- If flashing fails with `Packet content transfer stopped`, retry with `--no-stub` at a
-  lower baud rate.
-- Each branch archives its firmware under `build/firmware/<full sha256>/` (elf, map,
-  `flash_args`, `manifest.json`).
-
-## Release conventions
-
-- Tags are `v<version>-<project>` (e.g. `v1.0.0-stella`, `v1.15-voice-keychain`).
-  `v1.0.0` alone is the older Shengzi Cards demo, unrelated to this batch.
-- Every release ships a self-contained `FoloToy-AI-Passport-full.bin`.
-- Branch names do not imply orientation; check the branch README.
-
-## License
-
-Upstream license and contribution rules apply — see [`LICENSE`](LICENSE) and
-[`docs/contribution/`](docs/contribution/). Scripts and artwork of the ported titles remain
-with their rightsholders and are included for personal, non-commercial use; titles without
-an upstream license say so in the corresponding branch README.
+See docs/relief-third-party-notices.md for the full provenance and the cover source.

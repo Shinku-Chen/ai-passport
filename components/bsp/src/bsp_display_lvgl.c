@@ -12,11 +12,15 @@ static const char *TAG = "bsp_lvgl";
 #define BSP_LVGL_DRAW_BUFFER_LINES 40
 
 static lv_display_t *s_disp;
+static uint32_t s_flush_count;
 static bool s_port_initialized;
 static bool s_port_init_failed;
 
+uint32_t bsp_lvgl_flush_count(void) { return s_flush_count; }
+
 static void rounded_flush_event(lv_event_t *event)
 {
+    ++s_flush_count;
     lv_display_t *disp = lv_event_get_target(event);
     const lv_area_t *area = lv_event_get_param(event);
     lv_draw_buf_t *draw_buf = lv_display_get_buf_active(disp);
@@ -28,12 +32,18 @@ static void rounded_flush_event(lv_event_t *event)
     const int32_t width = lv_area_get_width(area);
     if (draw_buf->header.stride < (uint32_t)width * sizeof(uint16_t)) return;
 
+    // Flush coordinates are LVGL logical coordinates. Hardware rotation happens
+    // in the panel MADCTL, so the corner mask must follow the current logical
+    // resolution (320x240 landscape or 240x320 portrait), not BSP_LCD_W/H.
+    const int32_t screen_w = lv_display_get_horizontal_resolution(disp);
+    const int32_t screen_h = lv_display_get_vertical_resolution(disp);
+
     for (int32_t y = area->y1; y <= area->y2; ++y) {
         uint16_t *row = (uint16_t *)(draw_buf->data +
                                      (y - area->y1) * draw_buf->header.stride);
         int32_t visible_x1;
         int32_t visible_x2;
-        if (!bsp_display_rounded_row_span(y, BSP_LCD_W, BSP_LCD_H,
+        if (!bsp_display_rounded_row_span(y, screen_w, screen_h,
                                           BSP_LVGL_SCREEN_RADIUS, &visible_x1,
                                           &visible_x2)) {
             memset(row, 0, (size_t)width * sizeof(uint16_t));
@@ -129,4 +139,16 @@ bool bsp_lvgl_lock(int timeout_ms) {
 }
 void bsp_lvgl_unlock(void) {
     if (s_disp) lvgl_port_unlock();
+}
+
+esp_err_t bsp_lvgl_set_landscape(bool landscape) {
+    if (!s_disp) return ESP_FAIL;
+    // LVGL rotation is relative to disp_cfg.rotation; esp_lvgl_port rewrites
+    // MADCTL (MV + one mirror) on the resolution-change event.
+    lv_display_set_rotation(s_disp, landscape ? LV_DISPLAY_ROTATION_90
+                                              : LV_DISPLAY_ROTATION_0);
+    ESP_LOGI(TAG, "LVGL 方向: %s (%dx%d)", landscape ? "横屏" : "竖屏",
+             (int)lv_display_get_horizontal_resolution(s_disp),
+             (int)lv_display_get_vertical_resolution(s_disp));
+    return ESP_OK;
 }

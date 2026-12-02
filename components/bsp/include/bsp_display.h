@@ -42,7 +42,14 @@ struct _lv_display_t;
 // 不覆盖依赖中可能尚未退出的任务。首次初始化由单一任务串行调用。
 struct _lv_display_t *bsp_lvgl_init(void);
 
+// 横屏开关:true -> LVGL 逻辑分辨率 320x240;false -> 竖屏 240x320。
+// 由面板 MADCTL 完成旋转,不占 CPU、不需要额外缓冲。必须在 bsp_lvgl_init()
+// 成功后、持 bsp_lvgl_lock() 调用。方向若上下颠倒,把实现里的 90 改为 270。
+esp_err_t bsp_lvgl_set_landscape(bool landscape);
+
 // LVGL 非线程安全:在【非 LVGL 任务】里操作任何 lv_* 对象前后必须加解锁。
 // LVGL 尚未就绪或超时时 lock 返回 false；只有 lock 成功后才调用 unlock。
 bool bsp_lvgl_lock(int timeout_ms);
 void bsp_lvgl_unlock(void);
+// 仅供诊断:已完成的面板 flush 次数。
+uint32_t bsp_lvgl_flush_count(void);

@@ -20,7 +20,7 @@ dependencies:
       require: private
       version: '>=4.1'
     source:
-      registry_url: https://components.espressif.com
+      registry_url: https://components.espressif.com/
       type: service
     version: 1.1.1
   espressif/esp_codec_dev:
@@ -60,10 +60,11 @@ dependencies:
     version: 9.5.0
 direct_dependencies:
 - espressif/button
+- espressif/cmake_utilities
 - espressif/esp_codec_dev
 - espressif/esp_lvgl_port
 - idf
 - lvgl/lvgl
-manifest_hash: db5703744958b4654342908988a87f1da9cac5e5612d3aceb0191f6bec59ba49
+manifest_hash: 25933f9d590c4a272a4d457ccbd595846826219b8ed9c8c493f2a71decced573
 target: esp32c3
 version: 2.0.0
