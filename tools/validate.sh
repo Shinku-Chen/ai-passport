@@ -124,6 +124,41 @@ run_static_checks() {
             -o "${test_dir}/test_demo_${demo}_runtime"
         "${test_dir}/test_demo_${demo}_runtime"
     done
+    if [[ -f main/air_data/air_pack.bin ]]; then
+        "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain/air \
+            tests/test_air_pack_engine.c main/air/air_pack.c main/air/air_engine.c \
+            -o "${test_dir}/test_air_pack_engine"
+        "${test_dir}/test_air_pack_engine"
+        "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain/air \
+            tests/test_air_all_endings.c main/air/air_pack.c main/air/air_engine.c \
+            -o "${test_dir}/test_air_all_endings"
+        "${test_dir}/test_air_all_endings"
+    else
+        echo "SKIP: main/air_data/air_pack.bin is not generated; pack-dependent AIR tests skipped"
+    fi
+    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -DAIR_AUDIO_HOST \
+        -Itests/audio_stubs -Icomponents/bsp/include -Imain/air \
+        tests/test_air_audio_switch.c main/air/air_pack.c -o "${test_dir}/test_air_audio_switch"
+    "${test_dir}/test_air_audio_switch"
+    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -DAIR_IMAGE_HOST \
+        -Imain/air -Imain/vendor/tjpgd \
+        tests/test_air_mask_stride.c main/air/air_pack.c main/air/air_image.c main/vendor/tjpgd/tjpgd.c \
+        -o "${test_dir}/test_air_mask_stride"
+    "${test_dir}/test_air_mask_stride"
+    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain/air \
+        tests/test_air_route_unlock.c -o "${test_dir}/test_air_route_unlock"
+    "${test_dir}/test_air_route_unlock"
+    if [[ -f main/air_data/air_pack.bin ]]; then
+        "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain/air \
+            tests/test_air_route_entry.c main/air/air_pack.c main/air/air_engine.c \
+            -o "${test_dir}/test_air_route_entry"
+        "${test_dir}/test_air_route_entry"
+        "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain/air \
+            tests/test_air_save_snapshot.c main/air/air_pack.c main/air/air_engine.c \
+            -o "${test_dir}/test_air_save_snapshot"
+        "${test_dir}/test_air_save_snapshot"
+    fi
+
     PYTHONDONTWRITEBYTECODE=1 python3 tests/test_battery_profile.py
     PYTHONDONTWRITEBYTECODE=1 python3 tests/test_deep_sleep_contract.py
     PYTHONDONTWRITEBYTECODE=1 python3 tests/test_key_wake_contract.py

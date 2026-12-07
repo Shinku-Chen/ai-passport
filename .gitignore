@@ -11,3 +11,8 @@ managed_components/
 /.agents/skills/passport-build
 /.agents/skills/passport-device-test
 /.agents/skills/passport-debug
+
+# AIR generated content: original assets and derived font have no confirmed redistribution license.
+/main/air_data/air_pack.bin
+/assets/fonts/air_cjk_16.c
+/assets/fonts/air_cjk_symbols.txt

@@ -15,6 +15,10 @@ concurrency:
 
 jobs:
   build:
+    # The AIR v1.0.0 release is published manually with the frozen, device-tested
+    # merged image. The public source branch intentionally excludes the content
+    # pack and generated font, so CI must not rebuild or upload a different image.
+    if: github.event_name == 'workflow_dispatch' || github.ref_name != 'v1.0.0-air'
     runs-on: ubuntu-latest
     outputs:
       artifact_name: ${{ steps.artifact_name.outputs.name }}
@@ -52,7 +56,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' && github.ref_name != 'v1.0.0-air'
     needs: build
     runs-on: ubuntu-latest
     permissions:
