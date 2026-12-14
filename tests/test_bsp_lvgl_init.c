@@ -1,4 +1,4 @@
-// No LVGL task may see the display until the rounding callback is registered.
+﻿// No LVGL task may see the display until the rounding callback is registered.
 #include <assert.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -8,6 +8,7 @@ static lv_display_t display;
 static int panel_present = 1, lock_depth, port_live, display_live, callback_live;
 static int fail_lock, fail_port, fail_display, fail_event, init_calls, unlocked_flushes;
 static int panel_token, io_token;
+esp_err_t bsp_display_raw_init(lv_display_t *disp) { (void)disp; return ESP_OK; }
 esp_lcd_panel_handle_t bsp_display_panel(void) { return panel_present ? &panel_token : NULL; }
 esp_lcd_panel_io_handle_t bsp_display_io(void) { return &io_token; }
 esp_err_t lvgl_port_init(const lvgl_port_cfg_t *cfg) {

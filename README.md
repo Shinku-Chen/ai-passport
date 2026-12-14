@@ -1,154 +1,121 @@
+# 《爱上火车 Last Run!!》八六线 · AI Passport 320×240 横屏 GalGame
+
 <p align="right">
   <strong>简体中文</strong> · <a href="README.en_US.md">English</a>
 </p>
 
-# FoloToy AI Passport —— Shinku-Chen 的 fork
+把 xuanyide01 的 REDMI Watch 5《爱上火车 Last Run!!》八六线中文双部移植搬到 FoloToy AI Passport：8 MB Flash、无 PSRAM、三键、240×320 面板横屏使用。整包离线，按字节读取内嵌 Flash 的资源包，不依赖文件系统、Wi-Fi 或蓝牙。
 
-本仓库是 [`FoloToy/ai-passport`](https://github.com/FoloToy/ai-passport) 的个人 fork。
-上游是 [FoloToy AI Passport](https://ai-passport.folotoy.cn) 的开发基线：**ESP32-C3**、
-**240×320** 彩屏、**三个按键**、**8 MB Flash、无 PSRAM**、开源可穿戴。
+> **非官方同人移植。** 原作《爱上火车 Last Run!!》剧本、美术、音乐、OP 与封面版权归 Lose / HIKARI FIELD。当前公开源码不包含原作资源包（`main/air_data/air_pack.bin`）、封面、设备日志和 NVS 数据；公开再分发固件、嵌入的原作素材或封面需要权利方许可。此前其他作品的授权不自动覆盖本作。
 
-fork 在此之上承载多个独立应用：已发布到社区的应用在 `feature/*`，尚未发布的在
-`pending/*`；固件发布挂在本仓库的 [Releases](https://github.com/Shinku-Chen/ai-passport/releases)。
-每个应用分支的根 README 只介绍它自己那个项目，本文件是总览。板卡事实、BSP 与开发流程
-来自上游——见 [`docs/README.md`](docs/README.md)、[`AGENTS.md`](AGENTS.md)、
-[`docs/contribution/`](docs/contribution/)。
+## 当前发布候选：v1.0.0-maitetsu86（两包）
 
----
+| 包 | 章节 | 段落 | pack | app | full | ELF |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Part 1 | 第 1–15 章 | 6,357 | 6,956,884 B | 8,085,536 B | 8,151,072 B | 17,771,388 B |
+| Part 2 | 第 16–32 章 | 8,669 | 6,930,780 B | 8,059,536 B | 8,125,072 B | 17,747,024 B |
 
-## 一、视觉小说阅读器（28 部）
+- Part 1 full SHA-256：`bf145531219b3d975fbfa4b31adc40dc07222986b1426a3572002b01d2d78b69`
+- Part 1 app SHA-256：`fd259ea5413d5ba44ecf57ca6b519460b4b45ff1b5bf1d15cd39c6670e3fd2f7`
+- Part 1 pack SHA-256：`359db28d9b15ef81a8baaca3da3bb410eb3150b16b5ee0377dfbe2e0bbd090c3`
+- Part 2 full SHA-256：`271afc737ad9805637a11d85f9a6f8641bf931f4127b136ae8702bac004ed39c`
+- Part 2 app SHA-256：`e69f12b99b385659769443afb0da4be15877e2520ab5699cfc6f015332ba7c2c`
+- Part 2 pack SHA-256：`c8eed9243f21435e58bca89ca2788443b624d1f25e97d82532c4f9c942e0705a`
+- app 余量（扣 70 KB logo/UI 预留后）：Part 1 167,536 B；Part 2 193,536 B。
+- 最终版真机只做过 app-only 写入 @0x10000（COM5 Part 1 / COM8 Part 2）；完整镜像 @0x0 未在真机写入。整包安装会替换设备上的应用，并可能清除已有存档与设置。
 
-### 1.1 v1.0.0 批次（12 部）
+## 覆盖与功能
 
-| 作品 | 分支 | 最新版本 | 方向 | Flash | 说明 |
-|---|---|---|---|---|---|
-| anemoi | [`feature/port-anemoi-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-anemoi-landscape) | `v1.0.2-anemoi` | 横屏 | 99.01% | 共通篇 71/264 场景，身体与表情两层立绘 |
-| 命运石之门 | [`feature/port-steins-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-steins-landscape) | `v1.0.1-steins` | 横屏 | 97.35% | 完整剧本、背景、立绘与事件 CG |
-| 命运石之门0 | [`feature/port-steins0-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-steins0-landscape) | `v1.0.1-steins0` | 横屏 | 95.47% | 104 个章节入口、6 个结局 |
-| CLANNAD | [`feature/port-clannad-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-clannad-landscape) | `v1.0.1-clannad` | 横屏 | 97.92% | 212 场景 / 195 章，立绘跟随说话人 |
-| Summer Pockets RB | [`feature/port-summer-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-summer-landscape) | `v1.0.0-summer` | 横屏 | 91.86% | 422 场景、81,040 句、14 条路线 |
-| 魔法少女的魔女审判 | [`feature/port-manosaba-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-manosaba-landscape) | `v1.0.0-manosaba` | 横屏 | 94.77% | 包内为源引擎指令，C 虚拟机执行 |
-| PARQUET | [`feature/port-parquet-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-parquet-landscape) | `v1.0.0-parquet` | 横屏 | 86.29% | 双带画布、章节自动续播、按内容去重立绘 |
-| 男娘恋爱物语 | [`feature/port-nianniang-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-nianniang-landscape) | `v1.0.0-nianniang` | **竖屏** | 21.01% | 13 场景、4 结局、四条渲染分带 |
-| 想成为Galgame领域大神 | [`feature/port-galgod-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-galgod-landscape) | `v1.0.0-galgod` | 横屏 | 39.48% | 条带画布 pivot 修正、按内容去重立绘 |
-| eden* | [`feature/port-eden-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-eden-landscape) | `v1.0.0-eden` | 横屏 | 93.54% | 真机无大块连续堆，用单图缩放铺满 |
-| 星之终途 | [`feature/port-stella-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-stella-landscape) | `v1.0.0-stella` | 横屏 | 99.20% | 21 章，本批分区最紧 |
-| 纸上的魔法使 | [`feature/port-paper-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-paper-landscape) | `v1.0.1-paper` | 横屏 | 75.56% | 修正 BGR→RGB565 换序，CG 铺满 |
-**方向说明**：本批只有 `nianniang` 是竖屏 240×320，其余为横屏 320×240；
-`shinuyakata` 也是竖屏，见 1.3。分支名里的 `-landscape` 是历史命名，不代表实际方向。
+- 完整两包：Part 1 第 1–15 章 6,357 段；Part 2 第 16–32 章 8,669 段。两包合计 32 章 15,026 段，均含章节选择。
+- 中文对白使用上游 `maitetsu-text.otf` Regular 400 生成的 16 px / 4 bpp 子集字库（3,005 码位，0 缺字；唯一回退 `U+536B 卫` 来自微软雅黑）。正文默认三行，设置里可切换大字号两行。
+- 320×180 画面区 + 60 px 对话框，姓名牌位于框外；CG 320×180 顶部对齐、下方 60 px 保持底栏；OP 以 16:9 居中显示。
+- 标题曲《回忆的结晶》循环播放；OP 曲与 2 fps / 240×135 / q20 OP 动画（240 帧、121.95 s）保留，标题菜单提供独立 OP 鉴赏。
+- 标题菜单：新的故事 / 继续游戏 / 章节选择 / CG 鉴赏 / OP 鉴赏 / 设置 / 关于。CG 鉴赏 Part 1 为 27 组 279 张、Part 2 为 28 组 242 张。
+- 3 个手动存档 + 1 个自动档、历史回看、文字速度 / 自动速度 / 音量 / 对话框不透明度 / 大字号设置。
+- 两包使用同一个 NVS 命名空间与共享进度键；Part 1 存档槽为 `p1s0..p1s2/p1auto`，Part 2 为 `p2s0..p2s2/p2auto`。换包后章节选择分别落在第 1 章 / 第 16 章；实际跨包 NVS 读回仍需真机验证。
 
-> Flash 列是 v1.0.0 构建时的应用分区占用；后续 v1.0.1 / v1.0.2 小版本以对应 release 为准。
+## 画面与音频档位
 
-### 1.2 2026-11-25 批次（6 部）
+| 项目 | Part 1 | Part 2 |
+| --- | --- | --- |
+| 背景 | 192×108 q24 | 192×108 q18 |
+| CG | 240×135 q22 | 240×135 q22 |
+| 立绘 | destcap180 q55 | destcap108 q48 |
+| 音频 | 单声道 IMA ADPCM 8 kHz | 单声道 IMA ADPCM 6 kHz |
+| OP | 240×135 q20，2 fps，240 帧 / 121.95 s | 同左 |
 
-| 作品 | 分支 | 版本 | 方向 | 说明 |
-|---|---|---|---|---|
-| 星光咖啡馆与死神之蝶 | [`feature/cafestella-20261125`](https://github.com/Shinku-Chen/ai-passport/tree/feature/cafestella-20261125) | `v1.0.0-cafestella` | 横屏 | 923 节点、7 结局、5 后日谈，完整音频与 OP |
-| 爱上火车·二六线 | [`feature/maitetsu-20261125`](https://github.com/Shinku-Chen/ai-passport/tree/feature/maitetsu-20261125) | `v1.0.0-maitetsu` | 横屏 | 二六线 4 章、35 张 CG、完整 283.88s 标题曲 |
-| 9-nine- 九次九日九重色 | [`feature/nine-kokoiro-20261125`](https://github.com/Shinku-Chen/ai-passport/tree/feature/nine-kokoiro-20261125) | `v1.0.0-nine-kokoiro` | 横屏 | 17 章、2 结局、30 个手动存档位 |
-| 9-nine- 天色天歌天籁音 | [`feature/nine-sorairo-20261125`](https://github.com/Shinku-Chen/ai-passport/tree/feature/nine-sorairo-20261125) | `v1.0.0-nine-sorairo` | 横屏 | 21 章、22 组 CG、OP 鉴赏 |
-| 9-nine- 春色春恋春熙风 | [`feature/nine-haruiro-20261125`](https://github.com/Shinku-Chen/ai-passport/tree/feature/nine-haruiro-20261125) | `v1.0.0-nine-haruiro` | 横屏 | 15 章、13 个选项、2 个结局 |
-| 9-nine- 雪色雪花雪之痕 | [`feature/nine-yukiiro-20261125`](https://github.com/Shinku-Chen/ai-passport/tree/feature/nine-yukiiro-20261125) | `v1.0.0-nine-yukiiro` | 横屏 | 23 章、47 个选项节点、2 个结局 |
+以上是为 8 MB 目标与两包形态做的明确取舍，不是静默丢失。
 
-### 1.3 其他移植（10 部）
+## 三键
 
-| 作品 | 分支 | 最新版本 | 说明 |
-|---|---|---|---|
-| 死馆 | [`feature/port-shinuyakata`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-shinuyakata) | `v0.1.3-shinuyakata` | **竖屏**；198 页、17,409 条文本、56 组 CG，无声阅读器 |
-| 飞鸟会长不肯认输 | [`feature/asunabi-galgame`](https://github.com/Shinku-Chen/ai-passport/tree/feature/asunabi-galgame) | `v0.1.0-asunabi` | 竖屏；30 章、4,649 句、单结局，6 个手动存档位 |
-| 亚托莉 -My Dear Moments- | [`feature/atri-reader`](https://github.com/Shinku-Chen/ai-passport/tree/feature/atri-reader) | `v1.0.2-atri-reader` | 竖屏；34 章、1,069 幕、12,188 句、3 结局 |
-| DRACU-RIOT! | [`feature/dracu-riot`](https://github.com/Shinku-Chen/ai-passport/tree/feature/dracu-riot) | `v0.1.0-dracu-riot` | 竖屏；五条女主线、62 章节点、244 张事件 CG |
-| 聚光灯柠檬果酱 | [`feature/curious-babbage`](https://github.com/Shinku-Chen/ai-passport/tree/feature/curious-babbage) | `v0.1.0-limelight` | 竖屏；230 章节点、68,229 句、8 个选项分支 |
-| 魔女的夜宴 | [`feature/sanoba-witch`](https://github.com/Shinku-Chen/ai-passport/tree/feature/sanoba-witch) | `v0.1.0-sanoba-witch` | 竖屏；101 章、53,190 句、5 条线 5 结局 |
-| 沙耶之歌 | [`feature/saya-no-uta`](https://github.com/Shinku-Chen/ai-passport/tree/feature/saya-no-uta) | `v0.1.1-saya-no-uta` | 横屏；44 章、4,078 句、3 结局 |
-| 千恋＊万花 | [`feature/senren-banka`](https://github.com/Shinku-Chen/ai-passport/tree/feature/senren-banka) | `v0.1.2-senren-banka` | 竖屏；92 张背景、123 张立绘、570 张事件 CG |
-| 星空列车与白的旅行 | [`feature/starry-sky-railroad`](https://github.com/Shinku-Chen/ai-passport/tree/feature/starry-sky-railroad) | `v0.1.0-starry-sky-railroad` | 竖屏；39 章、1,260 场景、13,787 句、单结局 |
-| 天使☆騒々 RE-BOOT! | [`feature/tsxx-reboot`](https://github.com/Shinku-Chen/ai-passport/tree/feature/tsxx-reboot) | `v0.1.1-tsxx-reboot` | 竖屏；45 章、61,436 页、61,289 句、15 结局 |
+| 操作 | 阅读中 | 列表 / 菜单 |
+| --- | --- | --- |
+| OK 短按 | 推进；打字中先全显 | 确认 / 进入 |
+| OK 长按 | 打开游戏菜单 | 返回上一级 |
+| UP 短按 | 推进 | 光标上移 |
+| UP 长按 | 快进，松手停 | — |
+| DOWN 短按 | 历史回看 | 光标下移 |
+| DOWN 长按 | 开关自动阅读 | — |
 
----
+闲置 60 s 调暗、300 s 熄屏、1800 s 深睡；任意键唤醒回标题。
 
-## 二、声音与互联
+## 构建（需要自备上游资源）
 
-| 应用 | 分支 | 最新版本 | 说明 |
-|---|---|---|---|
-| 音效钥匙扣 | [`feature/voice-keychain`](https://github.com/Shinku-Chen/ai-passport/tree/feature/voice-keychain) | `v1.15.1-voice-keychain` | 角色音效目录、上百段中文语音；固件自带 `voicefs` 数据分区 |
-| 随身 AI 对讲机 | [`feature/openclaw-intercom`](https://github.com/Shinku-Chen/ai-passport/tree/feature/openclaw-intercom) | `v1.14-intercom` | 按住 OK 说话，配套 Android 应用转发到 OpenClaw / OpenAI 兼容后端 |
+本仓库包含移植源码、构建脚本、生成字体与字符列表，但不包含以下生成物：
 
----
+- `main/air_data/air_pack.bin`（原作剧本、图像、音频、OP 与标题图）
+- 封面、设备/串口日志、NVS 数据、构建产物
 
-## 三、小游戏与工具
-
-| 应用 | 分支 | 最新版本 | 说明 |
-|---|---|---|---|
-| 四子棋 | [`feature/connect-four`](https://github.com/Shinku-Chen/ai-passport/tree/feature/connect-four) | `v1.7.0-connect-four` | 横屏 10×7，三档 AI、双人模式、双机 BLE |
-| 今天吃啥 | [`feature/cheerful-goodall`](https://github.com/Shinku-Chen/ai-passport/tree/feature/cheerful-goodall) | `v1.2.0` | 按键驱动的食物轮盘，松开停在推荐项 |
-
----
-
-## 四、未发布（pending）
-
-| 应用 / 能力 | 分支 | 说明 |
-|---|---|---|
-| DLNA 音频接收器 | [`pending/dlna-receiver`](https://github.com/Shinku-Chen/ai-passport/tree/pending/dlna-receiver) | 把设备变成局域网 DLNA 渲染端 |
-| DLNA 投屏播放器 | [`pending/netease-dlna-player`](https://github.com/Shinku-Chen/ai-passport/tree/pending/netease-dlna-player) | 开机直达的 DLNA 投屏播放器，板载 MP3 解码 |
-| 调音器 | [`pending/tuner`](https://github.com/Shinku-Chen/ai-passport/tree/pending/tuner) | 十二平均律调音器，板载麦克风音高检测 |
-| 生字卡片识记 | [`pending/shengzi-cards`](https://github.com/Shinku-Chen/ai-passport/tree/pending/shengzi-cards) | BROWSE / TEST / SPELL 三种模式，NVS 保存进度 |
-| Galgame 框架 | [`pending/galgame-framework`](https://github.com/Shinku-Chen/ai-passport/tree/pending/galgame-framework) | 多部阅读器共用的页面、按键、分页与持久化框架 |
-| 双机 BLE 链路 | [`pending/ble-link-transport`](https://github.com/Shinku-Chen/ai-passport/tree/pending/ble-link-transport) | 可复用的双设备 BLE 发现、连接与停等传输组件 |
-
----
-
-## 五、框架与经验文档
-
-- **Galgame 框架**：[`pending/galgame-framework/README.md`](https://github.com/Shinku-Chen/ai-passport/blob/pending/galgame-framework/README.md)
-  —— 阅读器页面、三键交互、分页、存档与资源打包的共同约定；分支内另有
-  [`docs/reference/shinku-chen/galgame-port/`](https://github.com/Shinku-Chen/ai-passport/tree/pending/galgame-framework/docs/reference/shinku-chen/galgame-port)。
-- **经验档案**：上游 [`docs/reference/shinku-chen/`](docs/reference/shinku-chen/)
-  按主题收录显示刷新、深睡、CJK 字体、打包预算、三键语义、合成与内存权衡等中英成对文档。
-- **`docs/*` 分支**：承载尚未合入上游的文档、归档与经验增量；不提供应用固件。
-
----
-
-## 三键操作（阅读器类通用）
-
-| 按键 | 正文 / 主界面 | 列表 / 选项页 |
-|---|---|---|
-| **OK 短按** | 推进下一句或确认 | 确认 |
-| **OK 长按** | 打开菜单 | 返回上一页 |
-| **UP 短按** | 推进 / 上移 | 上移 |
-| **UP 长按** | 快进（松手停） | — |
-| **DOWN 短按** | 历史文本 / 下移 | 下移 |
-| **DOWN 长按** | 开关自动阅读 | — |
-
-> 各应用的具体键位以该分支 README 为准（例如四子棋的 UP/DOWN 是左右选列、
-> 音效钥匙扣的 OK 是播放）。
-
----
-
-## 构建与刷写
+`main/air_data/air_pack.bin` 被 `.gitignore` 排除；缺少时构建会以明确错误停止。按固定提交生成两个 pack：
 
 ```bash
-idf.py -B build-release build
-idf.py -B build-release merge-bin -o <绝对路径>/FoloToy-AI-Passport-full.bin
-esptool --chip esp32c3 -p <PORT> -b 460800 write_flash 0x0 FoloToy-AI-Passport-full.bin
+git clone https://github.com/xuanyide01/maitetsu86-rw5 build/upstream-maitetsu
+git -C build/upstream-maitetsu checkout 1a015a22ccf70fc94c1b6dece62bae93073deb0e
+
+python tools/maitetsu_pack.py --part part1-route --profile t192q45_op240 \
+  --out-dir build/packs/part1 --bg-w 192 --bg-h 108 --bg-q 24 \
+  --cg-w 240 --cg-h 135 --cg-q 22 --sprite-mode destcap --sprite-h 180 --sprite-q 55 \
+  --audio-rate 8000 --op-fps 2
+
+python tools/maitetsu_pack.py --part part2-after --profile t192q33_op240 \
+  --out-dir build/packs/part2 --bg-w 192 --bg-h 108 --bg-q 18 \
+  --cg-w 240 --cg-h 135 --cg-q 22 --sprite-mode destcap --sprite-h 108 --sprite-q 48 \
+  --audio-rate 6000 --op-fps 2
 ```
 
-- 合并镜像从 `0x0` 一次烧录，无需单独刷分区；版本写在 `esp_app_desc`，
-  开机日志可见 `App version: 1.0.0`。
-- 刷写偶发 `Packet content transfer stopped` 时，改用 `--no-stub` 与更低波特率。
-- 各分支的固件归档在对应 `build/firmware/<full sha256>/`（含 elf、map、
-  `flash_args`、`manifest.json`）。
+生成路径为 `build/packs/part1/t192q45_op240/maitetsu_part1-route.bin` 与 `build/packs/part2/t192q33_op240/maitetsu_part2-after.bin`。在已激活的 ESP-IDF 5.5.3 环境下分别构建两包：
 
-## 版本与发布约定
+```bash
+# Part 1
+cp build/packs/part1/t192q45_op240/maitetsu_part1-route.bin main/air_data/air_pack.bin
+idf.py -B build-part1 -DMAITETSU_PART=1 build
+idf.py -B build-part1 merge-bin -o FoloToy-AI-Passport-full.bin
 
-- 发布 tag 采用 `v<版本>-<项目>`（如 `v1.0.0-stella`、`v1.15.1-voice-keychain`）；
-  `v1.0.0` 是更早的"生字卡 demo"发布，与 13 部视觉小说批次无关。
-- 每个 release 资产是自包含的 `FoloToy-AI-Passport-full.bin`。
-- 分支名不代表方向（`-landscape` 后缀是历史约定），方向以各分支 README 为准。
+# Part 2
+cp build/packs/part2/t192q33_op240/maitetsu_part2-after.bin main/air_data/air_pack.bin
+idf.py -B build-part2 -DMAITETSU_PART=2 build
+idf.py -B build-part2 merge-bin -o FoloToy-AI-Passport-full.bin
+```
 
-## 许可
+`merge-bin` 的输出位于 `build-partN/FoloToy-AI-Passport-full.bin`。资源生成依赖 Pillow、fontTools 与 imageio-ffmpeg；静态门禁为 `./tools/validate.sh --static`（没有 pack 时跳过 pack 依赖的宿主路线测试）。字体重生成见 `assets/fonts/README.zh_CN.md`。
 
-沿用上游仓库的许可与贡献约定，见 [`LICENSE`](LICENSE) 与
-[`docs/contribution/`](docs/contribution/)。各移植作品的剧本与美术版权归原权利方，
-仅作个人、非商业用途；上游未声明许可的作品已在对应分支 README 中注明。
+## 刷写
 
+完整合并镜像从 0x0 刷入；会替换设备上的应用，并可能清除现有存档与设置。建议先安装 Part 1，再安装 Part 2：
+
+```bash
+python -m esptool --chip esp32c3 -p <PORT> -b 460800 write_flash 0x0 \
+  FoloToy-AI-Passport-full.bin
+```
+
+app-only 更新写入 0x10000，可保留 NVS/PHY，但不是社区标准安装方式。刷写前先核对端口，不要对未知设备执行。
+
+## 来源、字体与许可事实
+
+- 上游移植：https://github.com/xuanyide01/maitetsu86-rw5 ，固定提交 `1a015a22ccf70fc94c1b6dece62bae93073deb0e`（v0.1.3）。
+- 上游仓库没有 LICENSE 文件（GitHub 元数据 license 为 null）；`package.json` 虽有 `"license": "MIT"` 字段，但不能据此推定原作剧本、图像、音频、OP 或字体的再分发许可。
+- 原作版权归 Lose / HIKARI FIELD。FoloToy AI Passport 社区用户协议要求投稿者拥有相应权利或已取得合法授权；公开固件与社区投稿前需确认权利方许可。
+- 官方竖版封面来自 Steam `Maitetsu:Last Run!!`（app 1434480）商店图，版权归 Lose / HIKARI FIELD；公开使用前需确认封面许可。
+- 生成字体 `air_cjk_16.c` 派生自上游 `maitetsu-text.otf`（字体名 Maitetsu86WatchText Regular，名称表版权 © 2014–2021 Adobe，上游无字体许可文件）；已随源码分支提供，若权利未确认可用 `tools/maitetsu_font.py` 在本地重建或移除。唯一回退字 `U+536B 卫` 来自本机微软雅黑，未随仓库分发。
+- 本移植代码沿用本仓库根 LICENSE（MIT）。TJpgDec 使用其自带许可（允许使用、修改与再分发，需保留版权声明）；ESP-IDF、LVGL 与上游组件遵循各自许可。
+- 本项目与 Lose、HIKARI FIELD、xuanyide01 无隶属或背书关系。

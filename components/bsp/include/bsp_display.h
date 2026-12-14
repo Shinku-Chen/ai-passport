@@ -44,5 +44,26 @@ struct _lv_display_t *bsp_lvgl_init(void);
 
 // LVGL 非线程安全:在【非 LVGL 任务】里操作任何 lv_* 对象前后必须加解锁。
 // LVGL 尚未就绪或超时时 lock 返回 false；只有 lock 成功后才调用 unlock。
+esp_err_t bsp_lvgl_set_landscape(bool landscape);
+
 bool bsp_lvgl_lock(int timeout_ms);
 void bsp_lvgl_unlock(void);
+
+// Wait until no LVGL flush transaction is in flight. Caller must hold the LVGL
+// lock so no new flush can start while the check is made.
+bool bsp_lvgl_wait_idle(uint32_t timeout_ms);
+
+// Invalidate the active screen, force one full LVGL refresh and wait for the
+// last panel transaction to complete. Used after raw display ownership ends.
+bool bsp_lvgl_redraw_all(uint32_t timeout_ms);
+
+// Raw panel ownership for the OP strip path. claim() must be called under the
+// LVGL lock after the screen has been prepared and bsp_lvgl_wait_idle() passed.
+// submit() queues one RGB565 strip at logical landscape coordinates (y, rows);
+// the buffer must stay untouched until drain() reports its transaction done.
+// release() restores the LVGL callback only after the raw queue is drained.
+esp_err_t bsp_display_raw_claim(void);
+esp_err_t bsp_display_raw_submit_nowait(int y, int rows, const void *pixels);
+esp_err_t bsp_display_raw_drain(unsigned transfers, uint32_t timeout_ms);
+esp_err_t bsp_display_raw_release(void);
+bool bsp_display_raw_active(void);

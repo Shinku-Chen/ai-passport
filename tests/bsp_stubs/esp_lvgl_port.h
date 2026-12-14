@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <stdbool.h>
 #include <stdint.h>
 #include "esp_err.h"
@@ -34,3 +34,7 @@ static inline void *lv_event_get_param(lv_event_t *ev) { return ev->area; }
 static inline lv_draw_buf_t *lv_display_get_buf_active(lv_display_t *disp) { return &disp->buffer; }
 static inline int lv_display_get_color_format(lv_display_t *disp) { (void)disp; return LV_COLOR_FORMAT_RGB565; }
 static inline int32_t lv_area_get_width(const lv_area_t *a) { return a->x2 - a->x1 + 1; }
+typedef enum { LV_DISPLAY_ROTATION_0 = 0, LV_DISPLAY_ROTATION_90 = 1, LV_DISPLAY_ROTATION_180 = 2, LV_DISPLAY_ROTATION_270 = 3 } lv_display_rotation_t;
+static inline int32_t lv_display_get_horizontal_resolution(lv_display_t *disp) { (void)disp; return 240; }
+static inline int32_t lv_display_get_vertical_resolution(lv_display_t *disp) { (void)disp; return 320; }
+static inline void lv_display_set_rotation(lv_display_t *disp, lv_display_rotation_t rotation) { (void)disp; (void)rotation; }
