@@ -11,3 +11,6 @@ managed_components/
 /.agents/skills/passport-build
 /.agents/skills/passport-device-test
 /.agents/skills/passport-debug
+
+# Generated content pack embeds original game assets and is not committed.
+/main/air_data/air_pack.bin

@@ -1,168 +1,116 @@
+# Hamidashi Creative — FoloToy AI Passport 320×240 Landscape Galgame
+
 <p align="right">
   <a href="README.md">简体中文</a> · <strong>English</strong>
 </p>
 
-# FoloToy AI Passport — Shinku-Chen's fork
+An offline port of xuanyide01's REDMI Watch 5 Simplified-Chinese five-route port of *Hamidashi Creative* (ハミダシクリエイティブ) to FoloToy AI Passport: ESP32-C3, 8 MB Flash, no PSRAM, three-button controls, 240×320 panel used in landscape. The firmware reads embedded flash packs byte-for-byte and needs no filesystem, Wi-Fi, or Bluetooth.
 
-This repository is a personal fork of [`FoloToy/ai-passport`](https://github.com/FoloToy/ai-passport).
-Upstream is the development baseline for [FoloToy AI Passport](https://ai-passport.folotoy.cn):
-an **ESP32-C3** wearable with a **240×320** colour display, **three keys**,
-**8 MB of flash and no PSRAM**.
+> **Unofficial fan port.** Original scenario, artwork, music, OP, and cover artwork of *Hamidashi Creative* are copyrighted by Madosoft and their respective rights holders. The upstream port is xuanyide01/hamidashi-rw5 (commit `2cebcd752e07d57ad9ecbf60b6f19f60814094e2`, v0.1.0). This source branch excludes the content pack (`main/air_data/air_pack.bin`), cover, device logs, NVS data, and build outputs; redistributing firmware, embedded original assets, the font, or the cover requires the appropriate rights-holder permission. Permissions for other titles do not automatically cover this work.
 
-The fork hosts multiple independent applications. Published applications live on
-`feature/*` branches; unpublished ones stay on `pending/*`. Firmware is published
-through this repository's [Releases](https://github.com/Shinku-Chen/ai-passport/releases).
-Every application branch README describes only its own project; this file is the
-overview. Board facts, the BSP and the development workflow come from upstream:
-see [`docs/README.md`](docs/README.md), [`AGENTS.md`](AGENTS.md) and
-[`docs/contribution/`](docs/contribution/).
+## Current release: v1.0.0-hamidashi (five packages)
 
----
+| Package | Scope | Ch. | Nodes / frames | Choices | Memories | Gallery groups / items | pack B | app B | app headroom B | full B |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Package | Scope | Ch. | Nodes / frames | Choices | Memories | Gallery groups / items | pack B | app B | app headroom B | full B |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| common | Common route (ch. 1–46) + Hiromu normal ending | 46 | 93 / 10,300 | 16 | 0 | 7 / 47 | 7,058,836 | 8,261,264 | 61,808 | 8,326,800 |
+| hiy | Izumi Hiyori route (21 ch.) | 21 | 52 / 5,464 | 4 | 6 | 22 / 184 | 6,533,308 | 7,735,936 | 587,136 | 7,801,472 |
+| kan | Tokiwa Kano route (20 ch.) | 20 | 50 / 5,638 | 4 | 5 | 21 / 161 | 6,150,584 | 7,353,216 | 969,856 | 7,418,752 |
+| asu | Nishiki Asumi route (22 ch.) | 22 | 56 / 5,888 | 8 | 5 | 21 / 176 | 6,479,836 | 7,682,464 | 640,608 | 7,748,000 |
+| shi | Kamakura Shio route (20 ch.) | 20 | 42 / 4,805 | 2 | 5 | 22 / 160 | 5,975,884 | 7,178,512 | 1,144,560 | 7,244,048 |
 
-## 1. Visual-novel readers (28)
+- App headroom is relative to the 8,323,072 B factory partition (`0x10000–0x7F0000`); all five packages fit.
+- Full-image SHA-256 values:
 
-### 1.1 v1.0.0 batch (12)
+| Package | full bytes | full SHA-256 |
+| --- | ---: | --- |
+| common | 8,326,800 | `02c5f681a0d94d5aaad578b6ce1b9647a6b67bfe64e54e83e6de33706cd0414b` |
+| hiy | 7,801,472 | `dda64e1d2922f5fc830ee20e7bf9adf0ebd1cad498b0d23a4e5d99227930de8c` |
+| kan | 7,418,752 | `46a419cc14e46841a809c62862b037ec603fa06f07e6820a7311323d145a037d` |
+| asu | 7,748,000 | `caccaf7ed83442a32d9fc4a9ead1cfbd3d4d9bf063881bcc45c5fbb0aa4d4114` |
+| shi | 7,244,048 | `54919a04b343ba3c3a4cc7b6ba6b905eaf8945931804e0d8908880fb3dfd8533` |
 
-| Title | Branch | Latest release | Orientation | Flash | Notes |
-|---|---|---|---|---|---|
-| anemoi | [`feature/port-anemoi-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-anemoi-landscape) | `v1.0.2-anemoi` | Landscape | 99.01% | Common route, 71/264 scenes; body and face layers |
-| Steins;Gate | [`feature/port-steins-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-steins-landscape) | `v1.0.1-steins` | Landscape | 97.35% | Complete script, backgrounds, sprites and event CGs |
-| Steins;Gate 0 | [`feature/port-steins0-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-steins0-landscape) | `v1.0.1-steins0` | Landscape | 95.47% | 104 chapter entries and six endings |
-| CLANNAD | [`feature/port-clannad-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-clannad-landscape) | `v1.0.1-clannad` | Landscape | 97.92% | 212 scenes / 195 chapters; per-speaker faces |
-| Summer Pockets RB | [`feature/port-summer-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-summer-landscape) | `v1.0.0-summer` | Landscape | 91.86% | 422 scenes, 81,040 lines, 14 routes |
-| Mahou Shojo no Majo Saiban | [`feature/port-manosaba-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-manosaba-landscape) | `v1.0.0-manosaba` | Landscape | 94.77% | Source engine commands run on a C virtual machine |
-| PARQUET | [`feature/port-parquet-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-parquet-landscape) | `v1.0.0-parquet` | Landscape | 86.29% | Two-band canvas, chapter auto-continue, de-duplicated sprites |
-| NianNiang Love Story | [`feature/port-nianniang-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-nianniang-landscape) | `v1.0.0-nianniang` | **Portrait** | 21.01% | 13 scenes, four endings, four render bands |
-| Galgame Master | [`feature/port-galgod-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-galgod-landscape) | `v1.0.0-galgod` | Landscape | 39.48% | Strip-canvas pivot fix and content-based sprite de-duplication |
-| eden* | [`feature/port-eden-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-eden-landscape) | `v1.0.0-eden` | Landscape | 93.54% | One scaled image fills the panel; no large contiguous heap |
-| Stella of the End | [`feature/port-stella-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-stella-landscape) | `v1.0.0-stella` | Landscape | 99.20% | 21 chapters; tightest partition in the batch |
-| Paper no Mahou Tsukai | [`feature/port-paper-landscape`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-paper-landscape) | `v1.0.1-paper` | Landscape | 75.56% | Fixed BGR-to-RGB565 path; CGs fill the panel |
-Only `nianniang` is portrait 240×320 in this batch; the rest are landscape
-320×240. `shinuyakata` is also portrait, in 1.3. The `-landscape` suffix is
-historical and does not describe orientation.
+- Full app / ELF / pack / bootloader / partition hashes and verification status are in `docs/hamidashi/STATUS.md`.
 
-> The Flash column is the application-partition usage of the v1.0.0 build; use
-> the matching release for later v1.0.1 / v1.0.2 point releases.
+## Install order and cross-package unlocking
 
-### 1.2 2026-11-25 batch (6)
+1. **Install the common package first.** In the common package, advance through the common route (or use Chapter Select → Common) to a route handoff at `com_45`. The screen shows the unlocked route and asks you to switch to the corresponding route package; press OK to return to title. The unlock bit is stored in the shared NVS key `hamidashi/prog` (`unlocked_mask`).
+2. Install the unlocked route package (hiy / kan / asu / shi). It reads the same shared `prog`, shows the route as unlocked on the title screen, starts from that route's first chapter via New Story, and lists only its own chapters, memories, and gallery.
+3. **Important: all five attachments are full images.** Writing a full image from 0x0 overwrites the NVS/PHY region and may erase unlock progress, saves, and settings. To preserve NVS across packages, write only the app region at `0x10000` (slice the full image from `0x10000` onward and use e.g. `write_flash 0x10000 app.bin`). If your flashing tool always writes the full image, you must re-unlock routes in the common package after each package change.
+4. Full images were not installed from 0x0 on a physical device. Verification covers app-only writes/readbacks/boot captures on COM5 plus user visual checks for common and shi (see `docs/hamidashi/STATUS.md`).
 
-| Title | Branch | Release | Orientation | Notes |
-|---|---|---|---|---|
-| Café Stella and the Reaper's Butterflies | [`feature/cafestella-20261125`](https://github.com/Shinku-Chen/ai-passport/tree/feature/cafestella-20261125) | `v1.0.0-cafestella` | Landscape | 923 nodes, seven endings, five after stories, full audio and OP |
-| Maitetsu · Niiroku Route | [`feature/maitetsu-20261125`](https://github.com/Shinku-Chen/ai-passport/tree/feature/maitetsu-20261125) | `v1.0.0-maitetsu` | Landscape | Four Niiroku chapters, 35 CGs, complete 283.88 s title theme |
-| 9-nine- Kokoiro | [`feature/nine-kokoiro-20261125`](https://github.com/Shinku-Chen/ai-passport/tree/feature/nine-kokoiro-20261125) | `v1.0.0-nine-kokoiro` | Landscape | 17 chapters, two endings, 30 manual save slots |
-| 9-nine- Sorairo | [`feature/nine-sorairo-20261125`](https://github.com/Shinku-Chen/ai-passport/tree/feature/nine-sorairo-20261125) | `v1.0.0-nine-sorairo` | Landscape | 21 chapters, 22 CG groups, gallery opening |
-| 9-nine- Haruiro | [`feature/nine-haruiro-20261125`](https://github.com/Shinku-Chen/ai-passport/tree/feature/nine-haruiro-20261125) | `v1.0.0-nine-haruiro` | Landscape | 15 chapters, 13 choices, two endings |
-| 9-nine- Yukiiro | [`feature/nine-yukiiro-20261125`](https://github.com/Shinku-Chen/ai-passport/tree/feature/nine-yukiiro-20261125) | `v1.0.0-nine-yukiiro` | Landscape | 23 chapters, 47 choice nodes, two endings |
+### Reference route unlock choices (common package; non-spoiler)
 
-### 1.3 Other ports (10)
+- hiy (Izumi Hiyori): 喜欢 → 和锦一起 → 先去说服常磐 → 雅典娜式 → 和常磐一起走 → 养我一辈子 → 去钓鱼
+- kan (Tokiwa Kano): 喜欢 → 和锦一起 → 先去说服常磐 → 斯巴达式 → 和常磐一起走 → 我总有一天要独立 → 去钓鱼
+- asu (Nishiki Asumi): 喜欢 → 和锦一起 → 先去挽留锦 → 斯巴达式 → 和常磐一起走 → 我总有一天要独立 → 去钓鱼
+- shi (Kamakura Shio): 喜欢 → 和锦一起 → 先去说服常磐 → 斯巴达式 → 和诗樱学姐一起走 → 去 → 我总有一天要独立 → 去钓鱼
 
-| Title | Branch | Latest release | Notes |
-|---|---|---|---|
-| Shinuyakata | [`feature/port-shinuyakata`](https://github.com/Shinku-Chen/ai-passport/tree/feature/port-shinuyakata) | `v0.1.3-shinuyakata` | **Portrait**; 198 pages, 17,409 text records, 56 CG groups; silent reader |
-| Asunabi | [`feature/asunabi-galgame`](https://github.com/Shinku-Chen/ai-passport/tree/feature/asunabi-galgame) | `v0.1.0-asunabi` | Portrait; 30 chapters, 4,649 lines, one ending, six manual saves |
-| ATRI -My Dear Moments- | [`feature/atri-reader`](https://github.com/Shinku-Chen/ai-passport/tree/feature/atri-reader) | `v1.0.2-atri-reader` | Portrait; 34 chapters, 1,069 scenes, 12,188 lines, three endings |
-| DRACU-RIOT! | [`feature/dracu-riot`](https://github.com/Shinku-Chen/ai-passport/tree/feature/dracu-riot) | `v0.1.0-dracu-riot` | Portrait; five routes, 62 chapter nodes, 244 event CGs |
-| limelight lemonade jam | [`feature/curious-babbage`](https://github.com/Shinku-Chen/ai-passport/tree/feature/curious-babbage) | `v0.1.0-limelight` | Portrait; 230 chapter nodes, 68,229 lines, eight branches |
-| Sanoba Witch | [`feature/sanoba-witch`](https://github.com/Shinku-Chen/ai-passport/tree/feature/sanoba-witch) | `v0.1.0-sanoba-witch` | Portrait; 101 chapters, 53,190 lines, five routes and endings |
-| Saya no Uta | [`feature/saya-no-uta`](https://github.com/Shinku-Chen/ai-passport/tree/feature/saya-no-uta) | `v0.1.1-saya-no-uta` | Landscape; 44 chapters, 4,078 lines, three endings |
-| Senren * Banka | [`feature/senren-banka`](https://github.com/Shinku-Chen/ai-passport/tree/feature/senren-banka) | `v0.1.2-senren-banka` | Portrait; 92 backgrounds, 123 sprites, 570 event CGs |
-| Starry Sky Railroad | [`feature/starry-sky-railroad`](https://github.com/Shinku-Chen/ai-passport/tree/feature/starry-sky-railroad) | `v0.1.0-starry-sky-railroad` | Portrait; 39 chapters, 1,260 scenes, 13,787 lines, one ending |
-| Tenshi☆Sousou RE-BOOT! | [`feature/tsxx-reboot`](https://github.com/Shinku-Chen/ai-passport/tree/feature/tsxx-reboot) | `v0.1.1-tsxx-reboot` | Portrait; 45 chapters, 61,436 pages, 61,289 lines, 15 endings |
+(Chapter Select can start from chapter 12 to cover the early choices; kan/asu can also start at chapter 25 with shorter paths; see `docs/hamidashi/STATUS.md`.)
 
----
+## Features
 
-## 2. Sound and connectivity
+- **Five routes and five endings**: Common 46 chapters + Hiyori 21 + Kano 20 + Asumi 22 + Shio 20 chapters; 129 chapters, 293 nodes, 32,095 dialogue frames, 34 choices, 21 memories, 93 gallery groups / 728 items, including Hiromu's normal ending and each heroine's ending.
+- **Reading layout**: 320×180 stage plus a 60 px dialogue panel, speaker plate outside the panel, 16 px three-line text by default and a 20 px two-line large-text setting; no page indicator on pages.
+- **Visuals**: backgrounds/EV/SD/CG at 320×180 q38; full-screen CG is 320×180 top-aligned with the bottom 60 px retained as panel/black; sprites are encoded at on-screen destcap180 with up to five simultaneous layers.
+- **Sprite edge-fix build**: body JPEG 4:4:4 direct color + 1 bpp mask (threshold 128) + 1 px color bleed; face soft alpha (3-bit for common, 4-bit for route packs) with premultiplied bilinear alpha-over; sprite JPEG quality q77 for common and q90 for route packs.
+- **Audio**: 8 kHz mono IMA ADPCM; the 76.06 s title theme (306,344 B) and 89.56 s OP theme (359,800 B) are retained; no per-line voice acting.
+- **OP**: 320×180 q30, 2 fps, 177 frames, 89,690 ms using 2 fps timing, look-ahead decode, and dual-strip DMA; a standalone entry exists under Extras → OP Animation, and the story triggers OP at `com_24` frame 192.
+- **Font**: 16 px / 4 bpp `air_cjk_16` generated from upstream `hamidashi-text.otf`, 3,500 code points with 0 missing; the NotoSansSC variable-font Thin default is not used.
+- **UI**: title, chapter select (5 routes / 129 chapters), CG gallery, memory recall per route, directory, OP gallery, settings, about; 3 manual save slots plus autosave, history; idle dim at 60 s, screen off at 300 s, deep sleep at 1800 s.
+- **Cross-package saves**: all packages share NVS namespace `hamidashi`; save keys are prefixed per package (`c_* / hiy_* / kan_* / asu_* / shi_*`), while `prog` stores `clear_mask / unlocked_mask / selected_route / handoff`.
 
-| Application | Branch | Latest release | Notes |
-|---|---|---|---|
-| Voice Keychain | [`feature/voice-keychain`](https://github.com/Shinku-Chen/ai-passport/tree/feature/voice-keychain) | `v1.15.1-voice-keychain` | Character sound packs and hundreds of Chinese clips; self-contained `voicefs` partition |
-| Pocket Intercom | [`feature/openclaw-intercom`](https://github.com/Shinku-Chen/ai-passport/tree/feature/openclaw-intercom) | `v1.14-intercom` | Hold OK to talk; a companion Android app relays to OpenClaw or an OpenAI-compatible backend |
+## Three-button controls
 
----
+| Action | Reading | List / menu |
+| --- | --- | --- |
+| OK short | Advance; complete typewriter first | Confirm / enter |
+| OK long | Open game menu | Back / previous level |
+| UP short | Advance | Move cursor up |
+| UP long | Fast-forward while held | — |
+| DOWN short | History | Move cursor down |
+| DOWN long | Toggle auto-read | — |
 
-## 3. Small games and utilities
+## Build (bring your own upstream assets)
 
-| Application | Branch | Latest release | Notes |
-|---|---|---|---|
-| Connect Four | [`feature/connect-four`](https://github.com/Shinku-Chen/ai-passport/tree/feature/connect-four) | `v1.7.0-connect-four` | Landscape 10×7, three AI levels, two-player and two-device BLE |
-| What to Eat Today | [`feature/cheerful-goodall`](https://github.com/Shinku-Chen/ai-passport/tree/feature/cheerful-goodall) | `v1.2.0` | Button-driven food roulette; release to land on a recommendation |
+This repository contains the port source, build scripts, generated font, and character inventory, but not:
 
----
+- `main/air_data/air_pack.bin` (original scenario, images, audio, OP frames, and title art)
+- release cover, cover candidates, device/serial logs, NVS/PHY data, or build outputs
 
-## 4. Unpublished (`pending/*`)
-
-| Application / capability | Branch | Notes |
-|---|---|---|
-| DLNA Audio Receiver | [`pending/dlna-receiver`](https://github.com/Shinku-Chen/ai-passport/tree/pending/dlna-receiver) | Turns the device into a LAN DLNA renderer |
-| DLNA Player | [`pending/netease-dlna-player`](https://github.com/Shinku-Chen/ai-passport/tree/pending/netease-dlna-player) | DLNA casting player with on-device MP3 decoding |
-| Tuner | [`pending/tuner`](https://github.com/Shinku-Chen/ai-passport/tree/pending/tuner) | Twelve-tone equal-temperament tuner using the onboard microphone |
-| Shengzi Cards | [`pending/shengzi-cards`](https://github.com/Shinku-Chen/ai-passport/tree/pending/shengzi-cards) | BROWSE / TEST / SPELL flash-card drill with NVS progress |
-| Galgame Framework | [`pending/galgame-framework`](https://github.com/Shinku-Chen/ai-passport/tree/pending/galgame-framework) | Shared page, key, pagination and persistence framework for the readers |
-| Two-device BLE link | [`pending/ble-link-transport`](https://github.com/Shinku-Chen/ai-passport/tree/pending/ble-link-transport) | Reusable BLE discovery, connection and stop-and-wait transport |
-
----
-
-## 5. Framework and experience docs
-
-- **Galgame framework**: [`pending/galgame-framework/README.md`](https://github.com/Shinku-Chen/ai-passport/blob/pending/galgame-framework/README.md)
-  — shared reader pages, three-key interaction, pagination, saves and pack
-  conventions; the branch also carries
-  [`docs/reference/shinku-chen/galgame-port/`](https://github.com/Shinku-Chen/ai-passport/tree/pending/galgame-framework/docs/reference/shinku-chen/galgame-port).
-- **Experience archive**: upstream [`docs/reference/shinku-chen/`](docs/reference/shinku-chen/)
-  holds paired English/Chinese notes on display refresh, deep sleep, CJK fonts,
-  packing budgets, three-key semantics, compositing and memory trade-offs.
-- **`docs/*` branches** carry documentation, archive and experience increments
-  that are not upstream yet; they do not ship application firmware.
-
----
-
-## Three-key controls (readers)
-
-| Key | Reading / main screen | Lists and choices |
-|---|---|---|
-| **OK (short)** | Advance a line or confirm | Confirm |
-| **OK (hold)** | Open the menu | Go back one level |
-| **UP (short)** | Advance / move up | Move up |
-| **UP (hold)** | Fast-forward while held | — |
-| **DOWN (short)** | History / move down | Move down |
-| **DOWN (hold)** | Toggle auto-read | — |
-
-> Each application's exact keys are in its branch README (for example Connect
-> Four uses UP/DOWN to pick a column, and Voice Keychain uses OK to play).
-
----
-
-## Build and flash
+`main/air_data/air_pack.bin` is ignored by Git and the build stops with a clear error until it exists. Generate five packs from the pinned upstream checkout (Python packages: Pillow, fontTools, imageio-ffmpeg, numpy):
 
 ```bash
-idf.py -B build-release build
-idf.py -B build-release merge-bin -o <absolute-path>/FoloToy-AI-Passport-full.bin
-esptool --chip esp32c3 -p <PORT> -b 460800 write_flash 0x0 FoloToy-AI-Passport-full.bin
+git clone https://github.com/xuanyide01/hamidashi-rw5 build/upstream-hamidashi
+git -C build/upstream-hamidashi checkout 2cebcd752e07d57ad9ecbf60b6f19f60814094e2
+
+# common: sprite q77 / 4:4:4 / face 3-bit
+python tools/hamidashi_pack.py --profile s320 --source build/upstream-hamidashi \
+  --out build/final5_bleed/common/hamidashi.bin \
+  --sprite-q 77 --sprite-subsampling 0 --face-alpha-bits 3 --routes com
+
+# route packs: sprite q90 / 4:4:4 / face 4-bit
+for r in hiy kan asu shi; do
+  python tools/hamidashi_pack.py --profile s320 --source build/upstream-hamidashi \
+    --out build/final5_bleed/$r/hamidashi.bin \
+    --sprite-q 90 --sprite-subsampling 0 --face-alpha-bits 4 --routes $r
+done
 ```
 
-- The merged image is written once from `0x0`; no separate partition flash is
-  needed. The version is stored in `esp_app_desc` and appears in the boot log as
-  `App version: 1.0.0`.
-- If flashing reports `Packet content transfer stopped`, retry with `--no-stub`
-  and a lower baud rate.
-- Each branch archives its firmware under `build/firmware/<full sha256>/`
-  (ELF, map, `flash_args`, `manifest.json`).
+Build one package at a time in an activated ESP-IDF 5.5.3 environment (`HAMIDASHI_PKG`: common=0, hiy=1, kan=2, asu=3, shi=4):
 
-## Versioning and releases
+```bash
+cp build/final5_bleed/common/hamidashi.bin main/air_data/air_pack.bin
+idf.py -B build/common -DHAMIDASHI_PKG=0 build
+idf.py -B build/common merge-bin -o FoloToy-AI-Passport-full.bin
+```
 
-- Release tags use `v<version>-<project>` (for example `v1.0.0-stella` or
-  `v1.15.1-voice-keychain`); the older `v1.0.0` tag is the Shengzi Cards demo
-  release, not the 13-reader batch.
-- Each release asset is a self-contained `FoloToy-AI-Passport-full.bin`.
-- Branch names do not describe orientation; the `-landscape` suffix is historical.
-  The branch README is authoritative.
+Font regeneration is documented in `assets/fonts/README.md`; pack profiles, source payload measurements, and version matrix are in `docs/hamidashi/PROVENANCE.md` and `docs/hamidashi/STATUS.md`.
 
-## License
+## Source, verification, and licensing
 
-The upstream licence and contribution conventions apply; see [`LICENSE`](LICENSE)
-and [`docs/contribution/`](docs/contribution/). The scripts and artwork of each
-ported title remain with their original rights holders and are used for personal,
-non-commercial purposes only; titles without an upstream licence statement are
-noted in their branch README.
-
+- Release source branch: `release/hamidashi-20261220` (tag `v1.0.0-hamidashi`); the source archive contains the complete port code, scripts, generated font, docs, and tests, without packs, cover art, logs, or NVS.
+- Upstream port: https://github.com/xuanyide01/hamidashi-rw5/tree/2cebcd752e07d57ad9ecbf60b6f19f60814094e2
+- Build / host / device verification status and unverified items: `docs/hamidashi/STATUS.md`.
+- Provenance, licenses, and rights gaps: `docs/hamidashi/PROVENANCE.md` and `THIRD-PARTY-LICENSES.zip` attached to the release.

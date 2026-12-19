@@ -124,6 +124,25 @@ run_static_checks() {
             -o "${test_dir}/test_demo_${demo}_runtime"
         "${test_dir}/test_demo_${demo}_runtime"
     done
+    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain/air \
+        tests/test_hamidashi_op_dma.c main/air/air_op_dma.c \
+        -o "${test_dir}/test_hamidashi_op_dma"
+    "${test_dir}/test_hamidashi_op_dma"
+    if [[ -n "${HAMIDASHI_PACKS_DIR:-}" && -f "${HAMIDASHI_PACKS_DIR}/common/hamidashi.bin" && \
+          -f "${HAMIDASHI_PACKS_DIR}/hiy/hamidashi.bin" && -f "${HAMIDASHI_PACKS_DIR}/kan/hamidashi.bin" && \
+          -f "${HAMIDASHI_PACKS_DIR}/asu/hamidashi.bin" && -f "${HAMIDASHI_PACKS_DIR}/shi/hamidashi.bin" ]]; then
+        "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -DAIR_IMAGE_HOST \
+            -Imain/air -Imain/vendor/tjpgd \
+            tests/test_hamidashi_all.c main/air/air_pack.c main/air/air_engine.c \
+            main/air/air_text.c main/air/air_image.c main/vendor/tjpgd/tjpgd.c \
+            -o "${test_dir}/test_hamidashi_all"
+        "${test_dir}/test_hamidashi_all" \
+            "${HAMIDASHI_PACKS_DIR}/common/hamidashi.bin" "${HAMIDASHI_PACKS_DIR}/hiy/hamidashi.bin" \
+            "${HAMIDASHI_PACKS_DIR}/kan/hamidashi.bin" "${HAMIDASHI_PACKS_DIR}/asu/hamidashi.bin" \
+            "${HAMIDASHI_PACKS_DIR}/shi/hamidashi.bin"
+    else
+        echo "SKIP: HAMIDASHI_PACKS_DIR is not set or missing five packs; Hamidashi full-route host test skipped"
+    fi
     PYTHONDONTWRITEBYTECODE=1 python3 tests/test_battery_profile.py
     PYTHONDONTWRITEBYTECODE=1 python3 tests/test_deep_sleep_contract.py
     PYTHONDONTWRITEBYTECODE=1 python3 tests/test_key_wake_contract.py

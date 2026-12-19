@@ -15,6 +15,9 @@ concurrency:
 
 jobs:
   build:
+    # The v1.0.0-hamidashi release is published manually with the frozen full images.
+    # This branch embeds generated content packs and CI cannot reproduce them.
+    if: github.event_name == 'workflow_dispatch' || github.ref_name != 'v1.0.0-hamidashi'
     runs-on: ubuntu-latest
     outputs:
       artifact_name: ${{ steps.artifact_name.outputs.name }}
@@ -52,7 +55,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' && github.ref_name != 'v1.0.0-hamidashi'
     needs: build
     runs-on: ubuntu-latest
     permissions:

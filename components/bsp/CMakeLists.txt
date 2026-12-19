@@ -2,6 +2,7 @@ idf_component_register(
     SRCS "src/bsp_i2c.c"
          "src/bsp_display.c"
          "src/bsp_display_lvgl.c"
+         "src/bsp_display_raw.c"
          "src/bsp_display_rounding.c"
          "src/bsp_display_capture.c"
          "src/bsp_button.c"
