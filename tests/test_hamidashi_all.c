@@ -3,6 +3,7 @@
 #include "air_font_metrics.h"
 #include "air_image.h"
 #include "air_pack.h"
+#include "air_route_policy.h"
 #include "air_text.h"
 
 #include <stdbool.h>
@@ -681,6 +682,95 @@ int main(int argc, char **argv)
     }
     uint32_t endings_reached = (common_normal_end ? 1u : 0u) + route_normal_ends;
     if (endings_reached != 5) { fprintf(stderr, "endings reached %u != 5\n", endings_reached); return 1; }
+
+    // Standalone route packages with prog all zero: unlocked_mask=0, clear_mask=0,
+    // selected_route=0, handoff=0. Each route package must still start its own route
+    // from the entry node and reach its ending in normal mode; finishing the route
+    // writes clear_mask only, and the shared unlock record stays readable.
+    printf("standalone route packs (prog all-zero: clear_mask=0 unlocked_mask=0 selected_route=0 handoff=0):\n");
+    for (int r = 1; r <= 4; ++r) {
+        const air_pack_t *p = &packs[r];
+        const air_route_t *rr = air_route(p, (uint16_t)r);
+        if (!rr || rr->entry_node == AIR_NONE16 || !(rr->flags & 1u)) {
+            fprintf(stderr, "standalone %s entry invalid\n", k_specs[r].name);
+            return 1;
+        }
+        const bool own_installed = (rr->flags & 1u) != 0;
+        if (!air_route_policy_playable((uint8_t)r, (uint8_t)r, own_installed, 0, 0)) {
+            fprintf(stderr, "standalone %s own route not playable with prog all zero\n", k_specs[r].name);
+            return 1;
+        }
+        if (air_route_policy_playable(0, (uint8_t)r, own_installed, 0, 0)) {
+            fprintf(stderr, "standalone %s common package would reject locked route\n", k_specs[r].name);
+            return 1;
+        }
+        for (uint16_t other = 0; other < p->meta.route_count; ++other) {
+            if (other == (uint16_t)r) continue;
+            const air_route_t *orow = air_route(p, other);
+            const bool oinst = orow && (orow->flags & 1u) && orow->entry_node != AIR_NONE16;
+            if (oinst || air_route_policy_playable((uint8_t)r, (uint8_t)other, oinst, 0, 0)) {
+                fprintf(stderr, "standalone %s other route %u unexpectedly available\n",
+                        k_specs[r].name, (unsigned)other);
+                return 1;
+            }
+        }
+        air_engine_t seng;
+        air_engine_start(&seng, p, rr->entry_node, 0);
+        int steps = 0, choices = 0, ended = 0;
+        unsigned ending_idx = 0;
+        for (int guard = 0; guard < 100000; ++guard) {
+            air_engine_view_t sview;
+            const air_step_t sstep = air_engine_view(&seng, p, &sview);
+            if (sstep == AIR_STEP_ERROR) {
+                fprintf(stderr, "standalone %s error at %s\n", k_specs[r].name,
+                        air_engine_node_id(p, &seng));
+                return 1;
+            }
+            if (sstep == AIR_STEP_HANDOFF) {
+                fprintf(stderr, "standalone %s unexpected handoff\n", k_specs[r].name);
+                return 1;
+            }
+            if (sstep == AIR_STEP_END) { ended = 1; ending_idx = (unsigned)sview.ending; break; }
+            if (sstep == AIR_STEP_CHOICE) {
+                if (sview.visible < 1 || !air_engine_choose(&seng, p, 0)) {
+                    fprintf(stderr, "standalone %s choose failed at %s\n", k_specs[r].name,
+                            air_engine_node_id(p, &seng));
+                    return 1;
+                }
+                choices++;
+                continue;
+            }
+            if (sstep == AIR_STEP_LINE || sstep == AIR_STEP_OP) {
+                steps++;
+                if (!air_engine_advance(&seng, p)) {
+                    fprintf(stderr, "standalone %s advance failed at %s\n", k_specs[r].name,
+                            air_engine_node_id(p, &seng));
+                    return 1;
+                }
+                continue;
+            }
+        }
+        if (!ended || ending_idx >= p->meta.ending_count) {
+            fprintf(stderr, "standalone %s did not reach ending\n", k_specs[r].name);
+            return 1;
+        }
+        const air_ending_t *se = air_ending(p, (uint16_t)ending_idx);
+        if (!se || se->route != (uint16_t)r) {
+            fprintf(stderr, "standalone %s ending route %u expected %d\n", k_specs[r].name,
+                    se ? (unsigned)se->route : 999u, r);
+            return 1;
+        }
+        const uint16_t resulting_clear = (uint16_t)(1u << r);
+        if (!air_route_policy_cleared((uint8_t)r, resulting_clear) ||
+            !air_route_policy_shared_unlocked((uint8_t)r, 0, resulting_clear) ||
+            !air_route_policy_playable(0, (uint8_t)r, true, 0, resulting_clear)) {
+            fprintf(stderr, "standalone %s clear_mask shared propagation failed\n", k_specs[r].name);
+            return 1;
+        }
+        printf("standalone zero-prog route %s: PASS entry=%u ending=%u ending_route=%u steps=%d choices=%d unlocked_mask=0x0000 -> clear_mask=0x%04x\n",
+               k_specs[r].name, (unsigned)rr->entry_node, ending_idx, (unsigned)se->route,
+               steps, choices, (unsigned)resulting_clear);
+    }
 
     uint32_t explored_chapters = 0;
     for (int i = 0; i < 5; ++i) {

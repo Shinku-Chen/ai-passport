@@ -2,6 +2,7 @@
 #include "air_app.h"
 
 #include "air_audio.h"
+#include "air_route_policy.h"
 #include "air_text.h"
 #include "bsp_battery.h"
 #include "bsp_button.h"
@@ -288,6 +289,15 @@ static void start_new_game(air_app_t *app, air_game_mode_t mode)
 {
     const uint8_t pkg_route = (uint8_t)HAMIDASHI_PKG;
     if (pkg_route != AIR_ROUTE_COMMON) {
+#if HAMIDASHI_PKG != 0
+        if (!air_route_policy_playable((uint8_t)HAMIDASHI_PKG, pkg_route,
+                                       air_app_route_installed(app, pkg_route),
+                                       app->store.progress.unlocked_mask,
+                                       app->store.progress.clear_mask)) {
+            set_notice(app, "本路线资源包缺失");
+            return;
+        }
+#else
         if (!air_app_route_unlocked(app, pkg_route)) {
             set_notice(app, "未解锁：请先在共通包达成该路线");
             return;
@@ -296,6 +306,7 @@ static void start_new_game(air_app_t *app, air_game_mode_t mode)
             set_notice(app, "本路线资源包缺失");
             return;
         }
+#endif
     }
     if (mode == AIR_GAME_NORMAL && app->store.progress.selected_route != pkg_route) {
         app->store.progress.selected_route = pkg_route;
@@ -315,10 +326,20 @@ static void continue_game(air_app_t *app)
         apply_save(app, &save);
         return;
     }
+#if HAMIDASHI_PKG != 0
+    if (air_route_policy_playable((uint8_t)HAMIDASHI_PKG, (uint8_t)HAMIDASHI_PKG,
+                                  air_app_route_installed(app, (uint8_t)HAMIDASHI_PKG),
+                                  app->store.progress.unlocked_mask,
+                                  app->store.progress.clear_mask)) {
+        start_new_game(app, AIR_GAME_NORMAL);
+        return;
+    }
+#else
     if (HAMIDASHI_PKG != 0 && air_app_route_unlocked(app, (uint8_t)HAMIDASHI_PKG)) {
         start_new_game(app, AIR_GAME_NORMAL);
         return;
     }
+#endif
     set_notice(app, "没有可继续的自动档");
 }
 
@@ -339,8 +360,13 @@ static void refresh_title_rows(air_app_t *app)
     } else {
         const uint8_t route = (uint8_t)HAMIDASHI_PKG;
         static const char *short_names[5] = { "共通线", "妃爱线", "华乃线", "亚澄线", "诗樱线" };
+#if HAMIDASHI_PKG != 0
+        const char *state = air_route_policy_cleared(route, app->store.progress.clear_mask)
+                                ? "已通关" : "可游玩";
+#else
         const char *state = (app->store.progress.clear_mask & (1u << route)) ? "已通关" :
                             air_app_route_unlocked(app, route) ? "已解锁" : "未解锁";
+#endif
         snprintf(progress, sizeof(progress), "%s · %s", short_names[route], state);
     }
     if (app->title_sel < 0) app->title_sel = 0;
@@ -815,7 +841,15 @@ static void show_directory(air_app_t *app)
         const bool unlocked = air_app_route_unlocked(app, (uint8_t)idx);
         if (installed) {
             copy_utf8(meta, sizeof(meta), idx == (int)HAMIDASHI_PKG ? "本包" : "已安装");
+#if HAMIDASHI_PKG != 0
+            const bool playable = air_route_policy_playable((uint8_t)HAMIDASHI_PKG, (uint8_t)idx,
+                                                            installed,
+                                                            app->store.progress.unlocked_mask,
+                                                            app->store.progress.clear_mask);
+            copy_utf8(preview, sizeof(preview), playable ? "可游玩" : "未解锁");
+#else
             copy_utf8(preview, sizeof(preview), unlocked ? "已解锁" : "未解锁");
+#endif
         } else {
             copy_utf8(meta, sizeof(meta), "需切换路线包");
             copy_utf8(preview, sizeof(preview),
@@ -842,7 +876,14 @@ static void show_chapters(air_app_t *app, int route)
     if (app->chapter_sel >= app->list_top + 3) app->list_top = app->chapter_sel - 2;
     char route_title[48];
     air_text_z(&app->pack, r->title_off, route_title, sizeof(route_title));
+#if HAMIDASHI_PKG != 0
+    const bool route_unlocked = air_route_policy_playable((uint8_t)HAMIDASHI_PKG, (uint8_t)route,
+                                                          air_app_route_installed(app, (uint8_t)route),
+                                                          app->store.progress.unlocked_mask,
+                                                          app->store.progress.clear_mask);
+#else
     const bool route_unlocked = air_app_route_unlocked(app, (uint8_t)route);
+#endif
     for (int i = 0; i < 3; ++i) {
         const int local = app->list_top + i;
         if (local >= total) break;
@@ -1241,7 +1282,15 @@ void air_app_key(air_app_t *app, const air_key_t *key)
             const air_chapter_t *ch = air_chapter(&app->pack,
                 (uint16_t)(r->first_chapter + app->chapter_sel));
             const bool installed = ch && ch->node != AIR_NONE16 && (ch->flags & 1u);
+#if HAMIDASHI_PKG != 0
+            const bool unlocked = air_route_policy_playable((uint8_t)HAMIDASHI_PKG,
+                                                            (uint8_t)app->chapter_route,
+                                                            air_app_route_installed(app, (uint8_t)app->chapter_route),
+                                                            app->store.progress.unlocked_mask,
+                                                            app->store.progress.clear_mask);
+#else
             const bool unlocked = air_app_route_unlocked(app, (uint8_t)app->chapter_route);
+#endif
             if (!installed) set_notice(app, "需切换对应路线包");
             else if (!unlocked) set_notice(app, "需先在共通线达成路线入口");
             else start_engine(app, ch->node, AIR_GAME_CHAPTER);

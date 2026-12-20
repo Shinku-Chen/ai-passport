@@ -15,10 +15,10 @@ An offline port of xuanyide01's REDMI Watch 5 Simplified-Chinese five-route port
 | Package | Scope | Ch. | Nodes / frames | Choices | Memories | Gallery groups / items | pack B | app B | app headroom B | full B |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | common | Common route (ch. 1–46) + Hiromu normal ending | 46 | 93 / 10,300 | 16 | 0 | 7 / 47 | 7,058,836 | 8,261,264 | 61,808 | 8,326,800 |
-| hiy | Izumi Hiyori route (21 ch.) | 21 | 52 / 5,464 | 4 | 6 | 22 / 184 | 6,533,308 | 7,735,936 | 587,136 | 7,801,472 |
-| kan | Tokiwa Kano route (20 ch.) | 20 | 50 / 5,638 | 4 | 5 | 21 / 161 | 6,150,584 | 7,353,216 | 969,856 | 7,418,752 |
-| asu | Nishiki Asumi route (22 ch.) | 22 | 56 / 5,888 | 8 | 5 | 21 / 176 | 6,479,836 | 7,682,464 | 640,608 | 7,748,000 |
-| shi | Kamakura Shio route (20 ch.) | 20 | 42 / 4,805 | 2 | 5 | 22 / 160 | 5,975,884 | 7,178,512 | 1,144,560 | 7,244,048 |
+| hiy | Izumi Hiyori route (21 ch.) | 21 | 52 / 5,464 | 4 | 6 | 22 / 184 | 6,533,308 | 7,735,968 | 587,104 | 7,801,504 |
+| kan | Tokiwa Kano route (20 ch.) | 20 | 50 / 5,638 | 4 | 5 | 21 / 161 | 6,150,584 | 7,353,248 | 969,824 | 7,418,784 |
+| asu | Nishiki Asumi route (22 ch.) | 22 | 56 / 5,888 | 8 | 5 | 21 / 176 | 6,479,836 | 7,682,496 | 640,576 | 7,748,032 |
+| shi | Kamakura Shio route (20 ch.) | 20 | 42 / 4,805 | 2 | 5 | 22 / 160 | 5,975,884 | 7,178,544 | 1,144,528 | 7,244,080 |
 
 - App headroom is relative to the 8,323,072 B factory partition (`0x10000–0x7F0000`); all five packages fit.
 - Full-image SHA-256 values:
@@ -26,21 +26,22 @@ An offline port of xuanyide01's REDMI Watch 5 Simplified-Chinese five-route port
 | Package | full bytes | full SHA-256 |
 | --- | ---: | --- |
 | common | 8,326,800 | `02c5f681a0d94d5aaad578b6ce1b9647a6b67bfe64e54e83e6de33706cd0414b` |
-| hiy | 7,801,472 | `dda64e1d2922f5fc830ee20e7bf9adf0ebd1cad498b0d23a4e5d99227930de8c` |
-| kan | 7,418,752 | `46a419cc14e46841a809c62862b037ec603fa06f07e6820a7311323d145a037d` |
-| asu | 7,748,000 | `caccaf7ed83442a32d9fc4a9ead1cfbd3d4d9bf063881bcc45c5fbb0aa4d4114` |
-| shi | 7,244,048 | `54919a04b343ba3c3a4cc7b6ba6b905eaf8945931804e0d8908880fb3dfd8533` |
+| hiy | 7,801,504 | `cc34b36d54241b2c0f685f3e6db1ba3ddfdd99ed0ac5c647036ab1521c384d4c` |
+| kan | 7,418,784 | `ab98fe73b65345381a28dac46a9dd8fabadf564712773be77fe79b4141140068` |
+| asu | 7,748,032 | `c58cba4f66bff5a1351430b9fad215249c6642672517f2942a971836130ed7b8` |
+| shi | 7,244,080 | `da6c01a554da0fbd09221838f15fcdac507008ad4d180dced7f16764823c5035` |
 
 - Full app / ELF / pack / bootloader / partition hashes and verification status are in `docs/hamidashi/STATUS.md`.
 
-## Install order and cross-package unlocking
+## Install order and cross-package progress
 
-1. **Install the common package first.** In the common package, advance through the common route (or use Chapter Select → Common) to a route handoff at `com_45`. The screen shows the unlocked route and asks you to switch to the corresponding route package; press OK to return to title. The unlock bit is stored in the shared NVS key `hamidashi/prog` (`unlocked_mask`).
-2. Install the unlocked route package (hiy / kan / asu / shi). It reads the same shared `prog`, shows the route as unlocked on the title screen, starts from that route's first chapter via New Story, and lists only its own chapters, memories, and gallery.
-3. **Important: all five attachments are full images.** Writing a full image from 0x0 overwrites the NVS/PHY region and may erase unlock progress, saves, and settings. To preserve NVS across packages, write only the app region at `0x10000` (slice the full image from `0x10000` onward and use e.g. `write_flash 0x10000 app.bin`). If your flashing tool always writes the full image, you must re-unlock routes in the common package after each package change.
-4. Full images were not installed from 0x0 on a physical device. Verification covers app-only writes/readbacks/boot captures on COM5 plus user visual checks for common and shi (see `docs/hamidashi/STATUS.md`).
+1. **Route packages are standalone playable.** With shared progress all zero (`unlocked_mask=0`, `clear_mask=0`), each route package (hiy / kan / asu / shi) shows "妃爱线 / 华乃线 / 亚澄线 / 诗樱线 · 可游玩" on the title screen. New Story starts at that route's first entry node (`hiy_01` / `kan_01` / `asu_01` / `shi_01`), Continue with no autosave also starts the route, Chapter Select lists and enters only that route's chapters, and Extras lists only that route's memories and gallery. Routes not installed in the current package still show "需切换路线包" (switch route package).
+2. **The common package keeps the original route gating and handoff unlock.** In the common package, advance through the common route (or use Chapter Select → Common) to the `com_45` handoff branch. The screen shows the unlocked route and asks you to switch to the corresponding route package; OK returns to title. The unlock bit is written to the shared NVS `hamidashi/prog` key `unlocked_mask`.
+3. **Shared progress remains readable and writable.** All packages share NVS namespace `hamidashi`; save keys are still prefixed per package (`c_* / hiy_* / kan_* / asu_* / shi_*`). Finishing a route still writes `clear_mask`, and switching back to the common package still reflects the unlocked/cleared record; `unlocked_mask / clear_mask` is simply no longer a gate for the route package's own route.
+4. **Important: all five attachments are full images.** Writing a full image from 0x0 overwrites the NVS/PHY region and may erase shared progress, saves, and settings. To preserve progress across packages, write only the app region at `0x10000` (slice the full image from `0x10000` onward and use e.g. `write_flash 0x10000 app.bin`). After a full-image write, route packages remain directly playable, but existing saves and clear/unlock records are cleared.
+5. Full images were not installed from 0x0 on a physical device. Verification covers app-only writes/readbacks/boot captures on COM5 plus user visual checks for common and shi (see `docs/hamidashi/STATUS.md`). This standalone-route update is offline build and host verification only; no device was changed.
 
-### Reference route unlock choices (common package; non-spoiler)
+### Reference route unlock choices (common package; non-spoiler; route packages are standalone playable)
 
 - hiy (Izumi Hiyori): 喜欢 → 和锦一起 → 先去说服常磐 → 雅典娜式 → 和常磐一起走 → 养我一辈子 → 去钓鱼
 - kan (Tokiwa Kano): 喜欢 → 和锦一起 → 先去说服常磐 → 斯巴达式 → 和常磐一起走 → 我总有一天要独立 → 去钓鱼
@@ -59,7 +60,7 @@ An offline port of xuanyide01's REDMI Watch 5 Simplified-Chinese five-route port
 - **OP**: 320×180 q30, 2 fps, 177 frames, 89,690 ms using 2 fps timing, look-ahead decode, and dual-strip DMA; a standalone entry exists under Extras → OP Animation, and the story triggers OP at `com_24` frame 192.
 - **Font**: 16 px / 4 bpp `air_cjk_16` generated from upstream `hamidashi-text.otf`, 3,500 code points with 0 missing; the NotoSansSC variable-font Thin default is not used.
 - **UI**: title, chapter select (5 routes / 129 chapters), CG gallery, memory recall per route, directory, OP gallery, settings, about; 3 manual save slots plus autosave, history; idle dim at 60 s, screen off at 300 s, deep sleep at 1800 s.
-- **Cross-package saves**: all packages share NVS namespace `hamidashi`; save keys are prefixed per package (`c_* / hiy_* / kan_* / asu_* / shi_*`), while `prog` stores `clear_mask / unlocked_mask / selected_route / handoff`.
+- **Cross-package saves**: all packages share NVS namespace `hamidashi`; save keys are prefixed per package (`c_* / hiy_* / kan_* / asu_* / shi_*`), while `prog` stores `clear_mask / unlocked_mask / selected_route / handoff`. Route packages no longer gate their own route on `unlocked_mask` and are standalone playable; finishing a route still writes `clear_mask`.
 
 ## Three-button controls
 

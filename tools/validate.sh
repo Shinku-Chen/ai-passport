@@ -128,6 +128,10 @@ run_static_checks() {
         tests/test_hamidashi_op_dma.c main/air/air_op_dma.c \
         -o "${test_dir}/test_hamidashi_op_dma"
     "${test_dir}/test_hamidashi_op_dma"
+    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain/air \
+        tests/test_hamidashi_route_policy.c \
+        -o "${test_dir}/test_hamidashi_route_policy"
+    "${test_dir}/test_hamidashi_route_policy"
     if [[ -n "${HAMIDASHI_PACKS_DIR:-}" && -f "${HAMIDASHI_PACKS_DIR}/common/hamidashi.bin" && \
           -f "${HAMIDASHI_PACKS_DIR}/hiy/hamidashi.bin" && -f "${HAMIDASHI_PACKS_DIR}/kan/hamidashi.bin" && \
           -f "${HAMIDASHI_PACKS_DIR}/asu/hamidashi.bin" && -f "${HAMIDASHI_PACKS_DIR}/shi/hamidashi.bin" ]]; then
@@ -140,6 +144,20 @@ run_static_checks() {
             "${HAMIDASHI_PACKS_DIR}/common/hamidashi.bin" "${HAMIDASHI_PACKS_DIR}/hiy/hamidashi.bin" \
             "${HAMIDASHI_PACKS_DIR}/kan/hamidashi.bin" "${HAMIDASHI_PACKS_DIR}/asu/hamidashi.bin" \
             "${HAMIDASHI_PACKS_DIR}/shi/hamidashi.bin"
+        for pkg in 1 2 3 4; do
+            case "${pkg}" in
+                1) key=hiy ;;
+                2) key=kan ;;
+                3) key=asu ;;
+                4) key=shi ;;
+            esac
+            "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -DAIR_IMAGE_HOST -DHAMIDASHI_PKG="${pkg}" \
+                -Itests/hamidashi_app_stubs -Imain/air \
+                tests/test_hamidashi_route_app.c main/air/air_app.c main/air/air_pack.c \
+                main/air/air_engine.c main/air/air_text.c main/air/air_op_dma.c \
+                -o "${test_dir}/test_hamidashi_route_app_${pkg}"
+            "${test_dir}/test_hamidashi_route_app_${pkg}" "${HAMIDASHI_PACKS_DIR}/${key}/hamidashi.bin"
+        done
     else
         echo "SKIP: HAMIDASHI_PACKS_DIR is not set or missing five packs; Hamidashi full-route host test skipped"
     fi
