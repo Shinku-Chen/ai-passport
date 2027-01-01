@@ -1,0 +1,35 @@
+{
+  "source_font": {
+    "path": "E:\\Git-Workspace\\Shinku-Chen\\totono-src\\src\\common\\totono-text.ttf",
+    "bytes": 765896,
+    "glyphs": 2832,
+    "weight": 400,
+    "names": {
+      "1": "TotonoWatchText",
+      "2": "Regular",
+      "4": "TotonoWatchText",
+      "6": "TotonoWatchText"
+    }
+  },
+  "fallback_font": null,
+  "size_px": 16,
+  "bpp": 4,
+  "glyphs": 2832,
+  "primary_glyphs": 2832,
+  "fallback_glyphs": 0,
+  "fallback_codepoints": [],
+  "missing_glyphs": 0,
+  "verified_glyphs": 2832,
+  "ascent": 16,
+  "descent": 4,
+  "line_height": 19,
+  "baseline": 16,
+  "computed_base_line": 3,
+  "base_line": 3,
+  "metrics_header": {
+    "path": "main\\air\\air_font_metrics.h",
+    "sha256": "51e8d5615f1f1957d3fa85025ed182e5e1c3308d30e9f33eb60884d679afea51"
+  },
+  "bitmap_bytes": 318993,
+  "source_bytes": 2398834
+}

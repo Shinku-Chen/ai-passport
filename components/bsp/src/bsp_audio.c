@@ -300,11 +300,16 @@ static void audio_cleanup(void) {
 }
 
 static esp_err_t i2s_full_duplex_init(void) {
+    // 6 x 240 frames per direction: after esp_codec_dev opens mono 8 kHz,
+    // active_slot=1 gives 480 B per descriptor -> 2,880 B = 180 ms playback
+    // buffering (was 4 x 480 B = 120 ms). Restores the hamidashi-era depth
+    // while staying ~1.9 KiB below the old 6-desc stereo init peak only
+    // transiently; see memory report for measured heap.
     i2s_chan_config_t chan = {
         .id = BSP_I2S_PORT,
         .role = I2S_ROLE_MASTER,
-        .dma_desc_num = 6,
-        .dma_frame_num = 240,
+        .dma_desc_num = BSP_I2S_DMA_DESC_NUM,
+        .dma_frame_num = BSP_I2S_DMA_FRAME_NUM,
         .auto_clear_after_cb = true,
         .auto_clear_before_cb = false,
         .intr_priority = 0,

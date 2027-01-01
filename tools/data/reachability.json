@@ -1,0 +1,1029 @@
+{
+  "generatedAt": "2027-01-01T16:14:19.469Z",
+  "source": "E:/Git-Workspace/Shinku-Chen/totono-src (xuanyide01/totono-rw5 v0.1.5)",
+  "counts": {
+    "totalNodes": 632,
+    "totalFrames": 14864,
+    "totalChoices": 229,
+    "totalChapterEntries": 13,
+    "totalEndingsDeclared": 10,
+    "totalChunkFiles": 626,
+    "totalChunkBytes": 1331814
+  },
+  "staticReachability": {
+    "fromInitialOnly": {
+      "nodes": 563
+    },
+    "fromInitialPlusChapters": {
+      "nodes": 575
+    },
+    "unreachableCount": 57,
+    "unreachableNodes": [
+      "a0000debug",
+      "e1112b",
+      "e1112c",
+      "e1112d",
+      "e1112e",
+      "e1122a",
+      "e1122b",
+      "e1123c",
+      "e1153a",
+      "e1153b",
+      "e1167b",
+      "e1167d",
+      "e2112b",
+      "e2132c",
+      "e2162c",
+      "e2172c",
+      "e2172d",
+      "e2172e",
+      "e2172f",
+      "e2172g",
+      "e2172h",
+      "e2172i",
+      "e2203e",
+      "e2203f",
+      "e2209a",
+      "e2209b",
+      "e2209c",
+      "e2209d",
+      "e2222b",
+      "e2224c",
+      "e2252c",
+      "e2322c",
+      "e2322d",
+      "e3221",
+      "e3231",
+      "e3241",
+      "e3242a",
+      "e3242b",
+      "e3311",
+      "e3415d",
+      "e3424h",
+      "z0000",
+      "z2111",
+      "z2112",
+      "z2113",
+      "z2114",
+      "z2211",
+      "z2212",
+      "z2213",
+      "z2214",
+      "z2215",
+      "z2216",
+      "z2217",
+      "z2218",
+      "z2219",
+      "z2220",
+      "z9200"
+    ],
+    "firstUnconditionalEffective": {
+      "fromInitialPlusChapters": 563,
+      "unreachableNodes": [
+        "a0000debug",
+        "e1112b",
+        "e1112c",
+        "e1112d",
+        "e1112e",
+        "e1122a",
+        "e1122b",
+        "e1123c",
+        "e1153a",
+        "e1153b",
+        "e1167b",
+        "e1167d",
+        "e2112b",
+        "e2122c",
+        "e2132c",
+        "e2162c",
+        "e2172c",
+        "e2172d",
+        "e2172e",
+        "e2172f",
+        "e2172g",
+        "e2172h",
+        "e2172i",
+        "e2183b",
+        "e2185a",
+        "e2203e",
+        "e2203f",
+        "e2203g",
+        "e2209a",
+        "e2209b",
+        "e2209c",
+        "e2209d",
+        "e2212c",
+        "e2222b",
+        "e2224a",
+        "e2224c",
+        "e2225c",
+        "e2225d",
+        "e2225f",
+        "e2225g",
+        "e2237h",
+        "e2252c",
+        "e2322c",
+        "e2322d",
+        "e3221",
+        "e3231",
+        "e3241",
+        "e3242a",
+        "e3242b",
+        "e3311",
+        "e3415d",
+        "e3424e",
+        "e3424h",
+        "z0000",
+        "z2111",
+        "z2112",
+        "z2113",
+        "z2114",
+        "z2211",
+        "z2212",
+        "z2213",
+        "z2214",
+        "z2215",
+        "z2216",
+        "z2217",
+        "z2218",
+        "z2219",
+        "z2220",
+        "z9200"
+      ]
+    }
+  },
+  "firstRunSingleLife": {
+    "definition": "z1111 新建游戏，空 progress，单次游玩到首个结局；不跨周目、不使用章节入口",
+    "nodes": 140,
+    "choices": 18,
+    "endings": [
+      "bad_end",
+      "miyuki_1st_end",
+      "normal_end",
+      "cheat_complete_end"
+    ],
+    "endingList": [
+      {
+        "ending": "bad_end",
+        "title": "一周目 · BAD END",
+        "node": "@end"
+      },
+      {
+        "ending": "miyuki_1st_end",
+        "title": "一周目 · 美雪结局（END）",
+        "node": "@end"
+      },
+      {
+        "ending": "normal_end",
+        "title": "一周目 · Normal END",
+        "node": "@end"
+      },
+      {
+        "ending": "cheat_complete_end",
+        "title": "作弊码全解锁结局",
+        "node": "@end"
+      }
+    ],
+    "nodesList": [
+      "a0001",
+      "a0111",
+      "a0112",
+      "a0113",
+      "a0113t",
+      "a0113u",
+      "a0113v",
+      "a0114a",
+      "a0114b",
+      "a0121",
+      "a0122",
+      "a0131",
+      "a1111",
+      "a1121",
+      "a1122",
+      "a1131",
+      "a1132a",
+      "a1132b",
+      "a1133",
+      "a1141",
+      "a1151",
+      "a1161",
+      "a1171",
+      "a1181",
+      "a1191",
+      "a1201",
+      "a1202",
+      "a1211",
+      "a2111",
+      "a2121",
+      "a2131",
+      "a2132",
+      "a2133",
+      "a2134",
+      "a2135",
+      "a2136",
+      "a2137",
+      "a2141",
+      "a2151",
+      "a2152",
+      "a2161",
+      "a2171",
+      "a2181",
+      "a2182",
+      "a2183",
+      "a2191",
+      "a2192a",
+      "a2192b",
+      "a2193",
+      "a2194",
+      "a2201",
+      "a2211",
+      "a3111",
+      "a3121",
+      "a3122a",
+      "a3123",
+      "a3124",
+      "a3124a",
+      "a3124b",
+      "a3125",
+      "a3125a",
+      "a3126",
+      "a3131",
+      "a3141",
+      "a3151",
+      "a3152a",
+      "a3152b",
+      "a3161",
+      "a3162",
+      "a3171",
+      "a3181",
+      "a3191",
+      "a3201",
+      "a3211",
+      "a3212",
+      "a3221",
+      "a3222",
+      "a3223",
+      "a3224",
+      "a5111",
+      "a5112",
+      "a5113",
+      "a5121",
+      "a5122",
+      "a5131",
+      "a5132",
+      "a5141",
+      "a5151",
+      "a5152",
+      "a5161",
+      "a5162",
+      "a5163",
+      "a5164a",
+      "a5164b",
+      "a5165",
+      "a5171",
+      "a5172",
+      "a5173",
+      "a6111",
+      "a6121",
+      "a6131",
+      "a6141",
+      "a6142",
+      "a6143",
+      "a6151",
+      "a6161",
+      "a6171",
+      "a6181",
+      "a6182a",
+      "a6182b",
+      "a6191",
+      "a6201",
+      "a6211",
+      "a6221",
+      "a6222",
+      "a7111",
+      "a7121",
+      "a7131",
+      "a7132",
+      "a7133",
+      "a7141",
+      "a7151",
+      "a7161",
+      "a7211",
+      "a7212a",
+      "a7213",
+      "a7214a",
+      "a7214b",
+      "a7215a",
+      "a7215b",
+      "a7216",
+      "a7221",
+      "a7222",
+      "a7231",
+      "a7233",
+      "a9111",
+      "a9121",
+      "a9122a",
+      "a9201",
+      "z1111"
+    ]
+  },
+  "strictNewGame": {
+    "definition": "仅通过 z1111 新游戏在自然连续周目内游玩（progress 按源 engine 规则跨周目保留），不使用章节/路线入口，不预置 flag，不走调试/作弊以外的捷径；含全部 10 结局与作弊码分支",
+    "reachableNodes": 520,
+    "unreachableNodes": 112,
+    "reachableChoices": 194,
+    "unreachableChoices": 35,
+    "reachableEndings": [
+      "aoi_2nd_end",
+      "aoi_climax_reboot",
+      "aoi_true_end",
+      "bad_end",
+      "cheat_complete_end",
+      "eternal_day_reboot",
+      "miyuki_1st_end",
+      "miyuki_climax_reboot",
+      "miyuki_true_end",
+      "normal_end"
+    ],
+    "unreachableNodeList": [
+      "a0000debug",
+      "e1112b",
+      "e1112c",
+      "e1112d",
+      "e1112e",
+      "e1122a",
+      "e1122b",
+      "e1123c",
+      "e1141b",
+      "e1151",
+      "e1151a",
+      "e1152a",
+      "e1152b",
+      "e1153a",
+      "e1153b",
+      "e1154a",
+      "e1154b",
+      "e1154c",
+      "e1154d",
+      "e1155",
+      "e1155a",
+      "e1155b",
+      "e1155c",
+      "e1155d",
+      "e1155e",
+      "e1155f",
+      "e1155g",
+      "e1155h",
+      "e1155i",
+      "e1156a",
+      "e1156b",
+      "e1156c",
+      "e1157",
+      "e1158a",
+      "e1161",
+      "e1167b",
+      "e1167d",
+      "e2112b",
+      "e2122c",
+      "e2132c",
+      "e2162c",
+      "e2172c",
+      "e2172d",
+      "e2172e",
+      "e2172f",
+      "e2172g",
+      "e2172h",
+      "e2172i",
+      "e2181c",
+      "e2181d",
+      "e2181e",
+      "e2183b",
+      "e2184b",
+      "e2185a",
+      "e2203e",
+      "e2203f",
+      "e2203g",
+      "e2209a",
+      "e2209b",
+      "e2209c",
+      "e2209d",
+      "e2212c",
+      "e2222b",
+      "e2224a",
+      "e2224c",
+      "e2225c",
+      "e2225d",
+      "e2225f",
+      "e2225g",
+      "e2237h",
+      "e2252c",
+      "e2322c",
+      "e2322d",
+      "e3221",
+      "e3231",
+      "e3241",
+      "e3242a",
+      "e3242b",
+      "e3311",
+      "e3415d",
+      "e3424e",
+      "e3424h",
+      "e3522a",
+      "e3522b",
+      "z0000",
+      "z2111",
+      "z2112",
+      "z2113",
+      "z2114",
+      "z2211",
+      "z2212",
+      "z2213",
+      "z2214",
+      "z2215",
+      "z2216",
+      "z2217",
+      "z2218",
+      "z2219",
+      "z2220",
+      "z9000",
+      "z9001",
+      "z9011",
+      "z9021",
+      "z9031",
+      "z9041",
+      "z9051",
+      "z9061",
+      "z9071",
+      "z9081",
+      "z9091",
+      "z9101",
+      "z9200"
+    ],
+    "unreachableChoiceList": [
+      {
+        "node": "e1151",
+        "index": 0,
+        "text": "接吻"
+      },
+      {
+        "node": "e1151",
+        "index": 1,
+        "text": "不接吻"
+      },
+      {
+        "node": "e1151a",
+        "index": 0,
+        "text": "吻"
+      },
+      {
+        "node": "e1151a",
+        "index": 1,
+        "text": "不吻"
+      },
+      {
+        "node": "e1152b",
+        "index": 0,
+        "text": "抵抗"
+      },
+      {
+        "node": "e1152b",
+        "index": 1,
+        "text": "不抵抗"
+      },
+      {
+        "node": "e1155",
+        "index": 0,
+        "text": "吻"
+      },
+      {
+        "node": "e1155",
+        "index": 1,
+        "text": "不吻"
+      },
+      {
+        "node": "e1155a",
+        "index": 0,
+        "text": "吻"
+      },
+      {
+        "node": "e1155a",
+        "index": 1,
+        "text": "不吻"
+      },
+      {
+        "node": "e1155b",
+        "index": 0,
+        "text": "吻"
+      },
+      {
+        "node": "e1155b",
+        "index": 1,
+        "text": "不吻"
+      },
+      {
+        "node": "e1155c",
+        "index": 0,
+        "text": "吻"
+      },
+      {
+        "node": "e1155c",
+        "index": 1,
+        "text": "不吻"
+      },
+      {
+        "node": "e1155d",
+        "index": 0,
+        "text": "吻"
+      },
+      {
+        "node": "e1155d",
+        "index": 1,
+        "text": "不吻"
+      },
+      {
+        "node": "e1155e",
+        "index": 0,
+        "text": "接吻"
+      },
+      {
+        "node": "e1155e",
+        "index": 1,
+        "text": "不接吻"
+      },
+      {
+        "node": "e1155f",
+        "index": 0,
+        "text": "吻"
+      },
+      {
+        "node": "e1155f",
+        "index": 1,
+        "text": "不吻"
+      },
+      {
+        "node": "e1155g",
+        "index": 0,
+        "text": "吻"
+      },
+      {
+        "node": "e1155g",
+        "index": 1,
+        "text": "不吻"
+      },
+      {
+        "node": "e1155h",
+        "index": 0,
+        "text": "去找美雪"
+      },
+      {
+        "node": "e1155h",
+        "index": 1,
+        "text": "去找葵"
+      },
+      {
+        "node": "e1155i",
+        "index": 0,
+        "text": "去找美雪"
+      },
+      {
+        "node": "e1155i",
+        "index": 1,
+        "text": "去找葵"
+      },
+      {
+        "node": "e1156b",
+        "index": 0,
+        "text": "去找美雪"
+      },
+      {
+        "node": "e1156b",
+        "index": 1,
+        "text": "去找葵"
+      },
+      {
+        "node": "e2209a",
+        "index": 0,
+        "text": "会背叛"
+      },
+      {
+        "node": "e2209a",
+        "index": 1,
+        "text": "不会背叛"
+      },
+      {
+        "node": "e3241",
+        "index": 0,
+        "text": "葵和龙二郎做了爱"
+      },
+      {
+        "node": "e3241",
+        "index": 1,
+        "text": "葵没有和龙二郎做爱"
+      },
+      {
+        "node": "e3424e",
+        "index": 0,
+        "text": "可以输入"
+      },
+      {
+        "node": "e3424e",
+        "index": 1,
+        "text": "不输入"
+      },
+      {
+        "node": "e3424e",
+        "index": 2,
+        "text": "再听一次说明"
+      }
+    ],
+    "abstractMayReachNodes": 520,
+    "concreteWitnessNotes": {
+      "e1163a": "enabled via natural 3-day sequence + e1111a->e1131->e1133 雄太郎; see extra-reach-witnesses.json",
+      "e2235b": "enabled across playthroughs: prior run sets miyuki_sex_promise, new run resets local temp -> day13 e2234b->e2235b; see extra-reach-witnesses.json"
+    },
+    "unreachableStats": {
+      "nodes": 112,
+      "frames": 1276,
+      "chunkBytes": 116745
+    }
+  },
+  "chapterEntryMode": {
+    "definition": "上游 graph.chapters 的 13 个章节入口，progression=chapter（不写永久 progress），各以空 progress 启动；仅用于演示上游实际章节入口行为",
+    "entries": {
+      "a0001": {
+        "title": "序章 · 天台与相遇",
+        "route": "一周目",
+        "node": "a0001",
+        "nodes": 139,
+        "choices": 18,
+        "endings": [
+          "bad_end",
+          "miyuki_1st_end",
+          "normal_end",
+          "cheat_complete_end"
+        ],
+        "capped": false
+      },
+      "a1111": {
+        "title": "日常 · 葵与美雪",
+        "route": "一周目",
+        "node": "a1111",
+        "nodes": 127,
+        "choices": 12,
+        "endings": [
+          "bad_end",
+          "miyuki_1st_end",
+          "normal_end"
+        ],
+        "capped": false
+      },
+      "a3125a": {
+        "title": "OP · 梦与现实",
+        "route": "一周目",
+        "node": "a3125a",
+        "nodes": 77,
+        "choices": 6,
+        "endings": [
+          "bad_end",
+          "miyuki_1st_end"
+        ],
+        "capped": false
+      },
+      "a7211": {
+        "title": "美雪篇 · 夜晚",
+        "route": "美雪线",
+        "node": "a7211",
+        "nodes": 12,
+        "choices": 2,
+        "endings": [
+          "miyuki_1st_end"
+        ],
+        "capped": false
+      },
+      "c3162": {
+        "title": "葵线 · 接触",
+        "route": "葵线",
+        "node": "c3162",
+        "nodes": 141,
+        "choices": 30,
+        "endings": [
+          "miyuki_1st_end",
+          "aoi_2nd_end"
+        ],
+        "capped": false
+      },
+      "c7133": {
+        "title": "葵线 · 深处",
+        "route": "葵线",
+        "node": "c7133",
+        "nodes": 5,
+        "choices": 2,
+        "endings": [
+          "aoi_2nd_end"
+        ],
+        "capped": false
+      },
+      "e1111": {
+        "title": "永恒的一日 · 开端",
+        "route": "美雪篇",
+        "node": "e1111",
+        "nodes": 175,
+        "choices": 30,
+        "endings": [
+          "cheat_complete_end",
+          "bad_end",
+          "miyuki_1st_end",
+          "normal_end"
+        ],
+        "capped": false
+      },
+      "e2000": {
+        "title": "永恒的一日 · 循环",
+        "route": "美雪篇",
+        "node": "e2000",
+        "nodes": 279,
+        "choices": 97,
+        "endings": [
+          "cheat_complete_end",
+          "bad_end",
+          "miyuki_1st_end",
+          "normal_end"
+        ],
+        "capped": false
+      },
+      "e2005": {
+        "title": "永恒的一日 · 日程选择",
+        "route": "美雪篇",
+        "node": "e2005",
+        "nodes": 278,
+        "choices": 97,
+        "endings": [
+          "cheat_complete_end",
+          "bad_end",
+          "miyuki_1st_end",
+          "normal_end"
+        ],
+        "capped": false
+      },
+      "e3512": {
+        "title": "终幕 · 二选一",
+        "route": "终局",
+        "node": "e3512",
+        "nodes": 3,
+        "choices": 2,
+        "endings": [
+          "aoi_climax_reboot",
+          "miyuki_climax_reboot"
+        ],
+        "capped": false
+      },
+      "f1112b": {
+        "title": "真结局 · 重逢",
+        "route": "终局",
+        "node": "f1112b",
+        "nodes": 1,
+        "choices": 0,
+        "endings": [
+          "aoi_true_end"
+        ],
+        "capped": false
+      },
+      "z1111": {
+        "title": "元菜单 · 命运重启",
+        "route": "系统",
+        "node": "z1111",
+        "nodes": 140,
+        "choices": 18,
+        "endings": [
+          "bad_end",
+          "miyuki_1st_end",
+          "normal_end",
+          "cheat_complete_end"
+        ],
+        "capped": false
+      },
+      "z9000": {
+        "title": "电波干扰 · 隐藏回放",
+        "route": "系统",
+        "node": "z9000",
+        "nodes": 2,
+        "choices": 0,
+        "endings": [
+          "z9001"
+        ],
+        "capped": false
+      }
+    },
+    "nodesAddedOverStrict": [
+      "z9000",
+      "z9001"
+    ],
+    "unionNodes": 522,
+    "radioWithSeededFlags": {
+      "0": 2,
+      "1": 2,
+      "2": 2,
+      "3": 2,
+      "4": 2,
+      "5": 2,
+      "6": 2,
+      "7": 2,
+      "8": 2,
+      "9": 2,
+      "10": 2
+    },
+    "notes": [
+      "章节入口以 progression=chapter 启动时，节点 sets/edge/choice 的全局变量不会写回 progress；部分章节（e1111/e2000/e2005）会因 e_route_first 等门控循环/偏离正常流程，不能替代正式周目",
+      "z9000 在空 progress 下固定走 radio_disturbance==0 -> z9001（仅 2 句）；z9011..z9091 需 radio_disturbance=1..9，z9101 需不在 0..9；这些 flag 在正常游玩中永远不会被设置，因此上游“10 个电台干扰事件”实际只能进入第 1 个，z9101 不可达",
+      "章节入口没有为 c7133/e3512/f1112b 等预置路线 flag；只能作为试读，不应授予结局/永久进度（与上游隔离机制一致）"
+    ]
+  },
+  "endings": [
+    {
+      "id": "normal_end",
+      "title": "一周目 · Normal END",
+      "kind": "normal",
+      "node": "a9201"
+    },
+    {
+      "id": "bad_end",
+      "title": "一周目 · BAD END",
+      "kind": "bad",
+      "node": "a9122a"
+    },
+    {
+      "id": "miyuki_1st_end",
+      "title": "一周目 · 美雪结局（END）",
+      "kind": "normal",
+      "node": "a7233"
+    },
+    {
+      "id": "aoi_2nd_end",
+      "title": "二周目 · 葵结局（世界异化）",
+      "kind": "meta",
+      "node": "c7143"
+    },
+    {
+      "id": "eternal_day_reboot",
+      "title": "三周目 · 永劫循环中断",
+      "kind": "meta",
+      "node": "e2032b"
+    },
+    {
+      "id": "miyuki_climax_reboot",
+      "title": "美雪线终幕（请重启查看后日谈）",
+      "kind": "true",
+      "node": "e3521a"
+    },
+    {
+      "id": "aoi_climax_reboot",
+      "title": "葵线终幕（请重启查看后日谈）",
+      "kind": "true",
+      "node": "e3521b"
+    },
+    {
+      "id": "miyuki_true_end",
+      "title": "美雪真结局 · 永恒之爱",
+      "kind": "true",
+      "node": "f1112a"
+    },
+    {
+      "id": "aoi_true_end",
+      "title": "葵真结局 · 跨越次元",
+      "kind": "true",
+      "node": "f1112b"
+    },
+    {
+      "id": "cheat_complete_end",
+      "title": "作弊码全解锁结局",
+      "kind": "complete",
+      "node": "a0113v"
+    }
+  ],
+  "unreachableCategories": {
+    "chapterOnlyRadio": [
+      "z9000",
+      "z9001"
+    ],
+    "radioFlagRequired": [
+      "z9011",
+      "z9021",
+      "z9031",
+      "z9041",
+      "z9051",
+      "z9061",
+      "z9071",
+      "z9081",
+      "z9091",
+      "z9101"
+    ],
+    "flagCycleE1151": [
+      "e1141b",
+      "e1151",
+      "e1151a",
+      "e1152a",
+      "e1152b",
+      "e1154a",
+      "e1154b",
+      "e1154c",
+      "e1154d",
+      "e1155",
+      "e1155a",
+      "e1155b",
+      "e1155c",
+      "e1155d",
+      "e1155e",
+      "e1155f",
+      "e1155g",
+      "e1155h",
+      "e1155i",
+      "e1156a",
+      "e1156b",
+      "e1156c",
+      "e1157",
+      "e1158a",
+      "e1161",
+      "e2184b"
+    ],
+    "finalSelectReset": [
+      "e3522a",
+      "e3522b"
+    ],
+    "trailingAfterFallback": [
+      "e2122c",
+      "e2181c",
+      "e2181d",
+      "e2181e",
+      "e2183b",
+      "e2185a",
+      "e2203g",
+      "e2212c",
+      "e2224a",
+      "e2225c",
+      "e2225d",
+      "e2225f",
+      "e2225g",
+      "e2237h",
+      "e3424e"
+    ],
+    "otherNoIncomingOrOrphan": [
+      "a0000debug",
+      "e1112b",
+      "e1112c",
+      "e1112d",
+      "e1112e",
+      "e1122a",
+      "e1122b",
+      "e1123c",
+      "e1153a",
+      "e1153b",
+      "e1167b",
+      "e1167d",
+      "e2112b",
+      "e2132c",
+      "e2162c",
+      "e2172c",
+      "e2172d",
+      "e2172e",
+      "e2172f",
+      "e2172g",
+      "e2172h",
+      "e2172i",
+      "e2203e",
+      "e2203f",
+      "e2209a",
+      "e2209b",
+      "e2209c",
+      "e2209d",
+      "e2222b",
+      "e2224c",
+      "e2252c",
+      "e2322c",
+      "e2322d",
+      "e3221",
+      "e3231",
+      "e3241",
+      "e3242a",
+      "e3242b",
+      "e3311",
+      "e3415d",
+      "e3424h",
+      "z0000",
+      "z2111",
+      "z2112",
+      "z2113",
+      "z2114",
+      "z2211",
+      "z2212",
+      "z2213",
+      "z2214",
+      "z2215",
+      "z2216",
+      "z2217",
+      "z2218",
+      "z2219",
+      "z2220",
+      "z9200"
+    ]
+  }
+}

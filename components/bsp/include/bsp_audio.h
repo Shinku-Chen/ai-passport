@@ -6,6 +6,12 @@
 #include <stddef.h>
 #include <stdint.h>
 
+// I2S TX/RX DMA descriptor geometry (shared with host timing regression).
+// After codec open (mono 16-bit 8 kHz), each descriptor is frame_num * 2 B
+// = 480 B = 30 ms; 6 descriptors = 180 ms of playback buffering.
+#define BSP_I2S_DMA_DESC_NUM  6
+#define BSP_I2S_DMA_FRAME_NUM 240
+
 // 初始化 codec 与 I2S。内部会调 bsp_i2c_init()(幂等),无需外部先调。成功调用可重复；
 // 失败会释放本次已创建的 codec 接口和 I2S channel，修正故障后可重试。
 esp_err_t bsp_audio_init(void);
