@@ -15,6 +15,9 @@ concurrency:
 
 jobs:
   build:
+    # v1.0.0-totono is published manually with frozen assets; CI cannot
+    # generate the excluded B192 content pack.
+    if: github.event_name == 'workflow_dispatch' || github.ref_name != 'v1.0.0-totono'
     runs-on: ubuntu-latest
     outputs:
       artifact_name: ${{ steps.artifact_name.outputs.name }}
@@ -52,7 +55,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' && github.ref_name != 'v1.0.0-totono'
     needs: build
     runs-on: ubuntu-latest
     permissions:
