@@ -117,33 +117,36 @@ run_static_checks() {
         tests/test_bsp_audio_recovery.c components/bsp/src/bsp_es8311_sleep_check.c \
         -o "${test_dir}/test_bsp_audio_recovery"
     "${test_dir}/test_bsp_audio_recovery"
-    # GalGame 框架:排版分页纯逻辑 + 中文字体覆盖自检。
-    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain -Imain/gal \
-        tests/test_gal_text.c main/gal/gal_text.c \
-        -o "${test_dir}/test_gal_text"
-    "${test_dir}/test_gal_text"
-    # GalGame 框架:方波合成(音乐鉴赏的占位音色)纯逻辑。
-    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain -Imain/gal \
-        tests/test_gal_tone.c main/gal/gal_tone.c \
-        -o "${test_dir}/test_gal_tone"
-    "${test_dir}/test_gal_tone"
-    # GalGame 框架:周目 flag 与永久解锁分离、旧 save/progress 兼容。
-    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror \
-        -Itests/gal_stubs -Imain/gal \
-        tests/test_gal_state.c main/gal/gal_save.c main/gal/gal_progress.c \
-        main/gal/gal_unlock.c tests/gal_stubs/nvs_stub.c \
-        -o "$test_dir/test_gal_state"
-    "$test_dir/test_gal_state"
-    # GalGame 框架:生产 app 的 NewGame/choice/save/load/continue/restart 状态链。
-    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror \
-        -Itests/gal_app_stubs -Itests/gal_stubs -Imain/gal \
-        tests/test_gal_app_flow.c main/gal/gal_app.c main/gal/gal_save.c \
-        main/gal/gal_progress.c main/gal/gal_unlock.c main/gal/gal_settings.c \
-        main/gal/gal_content.c main/gal/gal_text.c \
-        tests/gal_app_stubs/gal_app_hal_stub.c tests/gal_stubs/nvs_stub.c \
-        -o "$test_dir/test_gal_app_flow"
-    "$test_dir/test_gal_app_flow"
-    PYTHONDONTWRITEBYTECODE=1 python3 tools/gal_font.py --check --out-dir assets/fonts
+    # Kanon B192 single-pack host tests: pack/engine/witness, 30-slot store,
+    # app key/preview/gallery/recall isolation, OP DMA + 8k ADPCM sync.
+    "${CC:-cc}" -std=c11 -O2 -Wall -Wextra -Werror -DAIR_IMAGE_HOST \
+        -Imain/air -Imain/vendor/tjpgd -Itests \
+        tests/test_kanon_all.c main/air/air_pack.c main/air/air_engine.c \
+        main/air/air_text.c main/air/air_image.c main/air/air_op_dma.c \
+        main/vendor/tjpgd/tjpgd.c \
+        -o "${test_dir}/test_kanon_all"
+    "${test_dir}/test_kanon_all" main/air_data/air_pack.bin
+    "${CC:-cc}" -std=c11 -O2 -Wall -Wextra -Werror -DAIR_IMAGE_HOST \
+        -Imain/air -Itests/kanon_app_stubs \
+        tests/test_kanon_app.c main/air/air_app.c main/air/air_pack.c \
+        main/air/air_engine.c main/air/air_text.c main/air/air_op_dma.c \
+        -o "${test_dir}/test_kanon_app"
+    "${test_dir}/test_kanon_app" main/air_data/air_pack.bin
+    "${CC:-cc}" -std=c11 -O2 -Wall -Wextra -Werror -DAIR_IMAGE_HOST -DAIR_AUDIO_HOST \
+        -Imain/air -Imain/vendor/tjpgd -Itests/kanon_app_stubs -Icomponents/bsp/include \
+        tests/test_kanon_av.c main/air/air_pack.c main/air/air_image.c \
+        main/air/air_op_dma.c main/air/air_audio.c main/vendor/tjpgd/tjpgd.c \
+        -o "${test_dir}/test_kanon_av"
+    "${test_dir}/test_kanon_av" main/air_data/air_pack.bin
+    "${CC:-cc}" -std=c11 -O2 -Wall -Wextra -Werror \
+        -Itests/kanon_store_stubs -Imain/air \
+        tests/test_kanon_store.c main/air/air_store.c tests/kanon_store_stubs/nvs_stub.c \
+        -o "${test_dir}/test_kanon_store"
+    "${test_dir}/test_kanon_store"
+    PYTHONDONTWRITEBYTECODE=1 python3 tools/audit_kanon_pack.py \
+        --pack main/air_data/air_pack.bin --out "${test_dir}/pack-audit.json"
+    PYTHONDONTWRITEBYTECODE=1 python3 tools/check_kanon_font_media.py \
+        --pack main/air_data/air_pack.bin --out "${test_dir}/font-media.json"
     for demo in audio low_power ble wifi; do
         "${CC:-cc}" -std=c11 -Wall -Wextra -Werror \
             -ffunction-sections -fdata-sections -Itests/demo_stubs -Imain \

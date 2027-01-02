@@ -1,0 +1,31 @@
+{
+ "source_font": {
+  "file": "E:\\Git-Workspace\\Shinku-Chen\\kanon-src\\src\\common\\kanon-text.ttf",
+  "bytes": 835376,
+  "cmap_codepoints": 2999,
+  "glyphs": 3000
+ },
+ "pack_chartab": 2989,
+ "generated_codepoints": 2992,
+ "missing_glyphs": 0,
+ "fallback_font": null,
+ "sizes": {
+  "16": {
+   "line_height": 19,
+   "base_line": 3,
+   "ascent": 16,
+   "descent": 4,
+   "bitmap_bytes": 343940,
+   "source_c_bytes": 2542891
+  },
+  "20": {
+   "line_height": 23,
+   "base_line": 3,
+   "ascent": 20,
+   "descent": 4,
+   "bitmap_bytes": 536590,
+   "source_c_bytes": 3764908
+  }
+ },
+ "metrics_header_sha256": "6ca137f41258b4691ef8cb7829ee672edda93e0bdb22b66833597abcd4ee1f80"
+}

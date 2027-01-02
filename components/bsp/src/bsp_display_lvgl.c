@@ -3,6 +3,7 @@
 #include "bsp_display.h"
 #include "bsp_display_rounding.h"
 #include "bsp_display_capture.h"
+#include "bsp_display_raw.h"
 #include "bsp_pins.h"
 #include "esp_lvgl_port.h"
 #include "esp_log.h"
@@ -10,7 +11,7 @@
 
 static const char *TAG = "bsp_lvgl";
 
-#define BSP_LVGL_DRAW_BUFFER_LINES 40
+#define BSP_LVGL_DRAW_BUFFER_LINES 32
 
 static lv_display_t *s_disp;
 static bool s_port_initialized;
@@ -29,11 +30,8 @@ static void rounded_flush_event(lv_event_t *event)
     const int32_t width = lv_area_get_width(area);
     if (draw_buf->header.stride < (uint32_t)width * sizeof(uint16_t)) return;
 
-    // 刷屏区域始终是 LVGL 逻辑坐标系(硬件旋转由面板 MADCTL 完成),所以遮罩必须用
-    // 当前逻辑分辨率:横屏是 320x240,写死 BSP_LCD_W/H 会把整条边涂黑。
     const int32_t screen_w = lv_display_get_horizontal_resolution(disp);
     const int32_t screen_h = lv_display_get_vertical_resolution(disp);
-
     for (int32_t y = area->y1; y <= area->y2; ++y) {
         uint16_t *row = (uint16_t *)(draw_buf->data +
                                      (y - area->y1) * draw_buf->header.stride);
@@ -93,8 +91,8 @@ lv_display_t *bsp_lvgl_init(void) {
     const lvgl_port_display_cfg_t dc = {
         .panel_handle = bsp_display_panel(),
         .io_handle    = bsp_display_io(),
-        // ⚠ C3 无 PSRAM,DMA 只能用内部 RAM。40 行单缓冲约 19.2KB，
-        // 可减少窗口命令和队列提交次数；仍保留单缓冲，避免双缓冲挤压音频/Wi-Fi。
+        // ⚠ C3 无 PSRAM,DMA 只能用内部 RAM。32 行单缓冲约 15.4KB，
+        // 仍可减少窗口命令和队列提交次数，并给音频/阅读留出更多堆余量。
         .buffer_size   = (uint32_t)BSP_LCD_W * BSP_LVGL_DRAW_BUFFER_LINES,
         .double_buffer = false,
         .hres = BSP_LCD_W, .vres = BSP_LCD_H,
@@ -131,6 +129,13 @@ lv_display_t *bsp_lvgl_init(void) {
     // Full-screen rounded clipping creates an ARGB layer that does not fit the
     // 24 KB LVGL pool reliably on this no-PSRAM target.
     s_disp = disp;
+    if (bsp_display_raw_init(disp) != ESP_OK) {
+        ESP_LOGE(TAG, "LVGL raw display callback setup failed");
+        s_disp = NULL;
+        lvgl_port_remove_disp(disp);
+        lvgl_port_unlock();
+        return NULL;
+    }
     lvgl_port_unlock();
 
     ESP_LOGI(TAG, "LVGL 就绪，全局圆角=%d，外部填充=黑色", BSP_LVGL_SCREEN_RADIUS);
@@ -145,19 +150,19 @@ void bsp_lvgl_unlock(void) {
     if (s_disp) lvgl_port_unlock();
 }
 
-esp_err_t bsp_lvgl_set_landscape(bool landscape) {
+
+esp_err_t bsp_lvgl_set_landscape(bool landscape)
+{
     if (!s_disp) return ESP_FAIL;
-
-    // LVGL ROTATION_90/270 只是“相对 disp_cfg.rotation 再转 90 度”:esp_lvgl_port
-    // 收到 RESOLUTION_CHANGED 后会写入 MADCTL(MV 翻转行列 + 一个 mirror 保证是
-    // 旋转而不是镜像),并同步 LVGL 逻辑分辨率。
-    // 方向若上下颠倒,把这里的 90 换成 270 即可(对应另一组 mirror)。
-    const lv_display_rotation_t rotation =
-        landscape ? LV_DISPLAY_ROTATION_90 : LV_DISPLAY_ROTATION_0;
+    const lv_display_rotation_t rotation = landscape ? LV_DISPLAY_ROTATION_90 : LV_DISPLAY_ROTATION_0;
     lv_display_set_rotation(s_disp, rotation);
-
     ESP_LOGI(TAG, "LVGL 方向: %s(%dx%d)", landscape ? "横屏" : "竖屏",
              (int)lv_display_get_horizontal_resolution(s_disp),
              (int)lv_display_get_vertical_resolution(s_disp));
     return ESP_OK;
+}
+
+lv_display_t *bsp_lvgl_display_handle(void)
+{
+    return s_disp;
 }

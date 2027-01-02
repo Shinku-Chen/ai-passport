@@ -42,14 +42,34 @@ struct _lv_display_t;
 // 不覆盖依赖中可能尚未退出的任务。首次初始化由单一任务串行调用。
 struct _lv_display_t *bsp_lvgl_init(void);
 
-// 横屏开关:true → LVGL 逻辑分辨率 320x240,false → 竖屏 240x320(默认)。
-// 底层靠面板 MADCTL 的 MV+MX/MY 做硬件旋转,不占用 CPU、不需要额外缓冲;
-// 圆角遮罩按当前逻辑分辨率自动跟随,不必改 BSP_LVGL_SCREEN_RADIUS。
-// 必须在 bsp_lvgl_init() 成功之后调用,且调用时持 bsp_lvgl_lock()(会即时触发
-// LVGL 分辨率变更并重绘)。幂等;LVGL 未就绪返回 ESP_FAIL。
-esp_err_t bsp_lvgl_set_landscape(bool landscape);
-
 // LVGL 非线程安全:在【非 LVGL 任务】里操作任何 lv_* 对象前后必须加解锁。
 // LVGL 尚未就绪或超时时 lock 返回 false；只有 lock 成功后才调用 unlock。
+esp_err_t bsp_lvgl_set_landscape(bool landscape);
+
 bool bsp_lvgl_lock(int timeout_ms);
 void bsp_lvgl_unlock(void);
+
+// Wait until no LVGL flush transaction is in flight. Caller must hold the LVGL
+// lock so no new flush can start while the check is made.
+bool bsp_lvgl_wait_idle(uint32_t timeout_ms);
+
+// Invalidate the active screen, force one full LVGL refresh and wait for the
+// last panel transaction to complete. Rendering runs on the caller's stack;
+// use bsp_lvgl_request_redraw() from small tasks after raw ownership ends.
+bool bsp_lvgl_redraw_all(uint32_t timeout_ms);
+
+// Invalidate the active screen and return without rendering on the caller's
+// stack. The LVGL task redraws/flushes it on its next refresh cycle; raw release
+// restores the LVGL callback and refresh timer before this is called.
+bool bsp_lvgl_request_redraw(void);
+
+// Raw panel ownership for the OP strip path. claim() must be called under the
+// LVGL lock after the screen has been prepared and bsp_lvgl_wait_idle() passed.
+// submit() queues one RGB565 strip at logical landscape coordinates (y, rows);
+// the buffer must stay untouched until drain() reports its transaction done.
+// release() restores the LVGL callback only after the raw queue is drained.
+esp_err_t bsp_display_raw_claim(void);
+esp_err_t bsp_display_raw_submit_nowait(int y, int rows, const void *pixels);
+esp_err_t bsp_display_raw_drain(unsigned transfers, uint32_t timeout_ms);
+esp_err_t bsp_display_raw_release(void);
+bool bsp_display_raw_active(void);
